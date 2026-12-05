@@ -1,22 +1,30 @@
 {
+  "id": "miaoda-station",
   "name": "妙搭小站 - 弈境棋院·游戏与阅读",
   "short_name": "妙搭小站",
-  "description": "八大板块：棋院、益智、休闲、工具、卡牌、学习、音乐听觉、养成创作，全部离线可玩",
+  "description": "九大板块：棋院、益智、休闲、效率、卡牌、麻将、学习、音乐、创作，70 余款离线小游戏与工具",
+  "lang": "zh-CN",
+  "dir": "ltr",
   "start_url": "index.html",
+  "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "any",
   "background_color": "#0f0d08",
   "theme_color": "#0f0d08",
+  "categories": ["games", "education", "productivity"],
   "icons": [
     {
       "src": "icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }

@@ -17,6 +17,17 @@ var PEER_OPTS={debug:0, config:ICE};
 var CODES='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 var L={ mode:'idle', role:null, peer:null, conns:[], conn:null, code:null };
+var NET_NOTICE_KEY='miaodaNetThirdPartyV1';
+
+/* 首次联机前披露第三方：PeerJS 官方云信令 + Google/Mozilla STUN。
+ * 用户拒绝时不再静默加载第三方脚本。 */
+function confirmThirdParty(opts){
+  try{ if(localStorage.getItem(NET_NOTICE_KEY)==='1') return true; }catch(e){}
+  var ok=window.confirm('联机模式将使用 PeerJS 官方云信令（wss://0.peerjs.com）与 Google/Mozilla 的 STUN 服务器辅助建立 P2P 连接，房间码和网络元数据会经过这些第三方。是否继续？');
+  if(ok){ try{ localStorage.setItem(NET_NOTICE_KEY,'1'); }catch(e){} }
+  else if(opts&&opts.onError){ opts.onError({error:'third-party-cancelled'}); }
+  return !!ok;
+}
 
 function genCode(len){
   len=len||6;
@@ -40,6 +51,7 @@ function loadPeer(cb){
 /* 创建房间（房主）。opts:{game,onOpen(code),onPeer(conn),onData(conn,msg),onPeerClose(conn),onError(err)}
  * onData 收到的是已 JSON.parse 的成员消息。 */
 function createRoom(opts){
+  if(!confirmThirdParty(opts)) return;
   loadPeer(function(err){
     if(err){ opts.onError&&opts.onError(err); return; }
     var code=genCode();
@@ -76,6 +88,7 @@ function createRoom(opts){
 
 /* 加入房间。opts:{game,code,onOpen(conn),onData(conn,msg),onClose(),onError(err)} */
 function joinRoom(opts){
+  if(!confirmThirdParty(opts)) return;
   loadPeer(function(err){
     if(err){ opts.onError&&opts.onError(err); return; }
     var peer=new Peer(null, PEER_OPTS);

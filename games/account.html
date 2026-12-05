@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="妙搭小站账号与排行榜：注册登录后可同步各游戏最佳成绩、查看全站排行；后端默认只在本机运行。">
 <title>账号与排行榜 - 妙搭小站</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23ffb020'/%3E%3Ctext x='12' y='17' font-size='13' text-anchor='middle' fill='%23000' font-family='sans-serif'%3E榜%3C/text%3E%3C/svg%3E">
 <script src="rank.js"></script>
@@ -120,9 +121,9 @@
   </div>
 
   <div class="hint">
-    本机模式：需在本机运行后端 <code>D:\tanlan\server\start_all.bat</code>（MySQL + Flask，已设开机自启）。
     登录后，各游戏结算成绩与本地历史最佳会自动上传；排行榜展示全部游戏排名。
-    线上版（https 站点）因浏览器安全限制无法连本机后端，请在电脑上打开本页使用。
+    后端地址由 <code>rank.js</code> 配置：优先浏览器本地设置，其次公网后端地址；局域网调试时自动指向本机电脑。
+    本机调试：运行 <code>D:\tanlan\server\start_all.bat</code> 启动后端。
   </div>
 </div>
 

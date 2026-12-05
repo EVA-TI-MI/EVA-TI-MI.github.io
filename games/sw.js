@@ -1,5 +1,10 @@
 // 妙搭小站 - Service Worker
-const CACHE_NAME = 'miaoda-station-v50';
+// 缓存分层：
+//   1) ASSETS（壳层）：所有页面 + 共享样式/脚本/图标 + 书库索引，install 时预缓存，保证首次装完即可离线打开任意页面；
+//   2) 运行时缓存：分书正文 novels_content_*.js（三国演义 1.7MB 只在真正阅读时才加载）、peerjs.min.js（联机才用）、apps/shot-*.png（下载页配图）
+//      等低频大资源不进预缓存，首次真正用到时再写入缓存，避免首访白下 2MB+；
+//   3) TTS_CACHE：离线语音模型单独存放，跨版本保留。
+const CACHE_NAME = 'miaoda-station-v55';
 // 离线语音引擎/模型独立缓存（体积约 45MB，跨 SW 版本长期保留，不随主缓存清理）
 const TTS_CACHE = 'biquge-tts-v1';
 const ASSETS = [
@@ -74,29 +79,50 @@ const ASSETS = [
   'pet.html',
   'mahjong-hub.html',
   'mahjong.html',
+  'mahjong-sichuan.html',
+  'mahjong-guangdong.html',
+  'mahjong-guobiao.html',
+  'mahjong-hongkong.html',
+  'mahjong-taiwan.html',
+  'mahjong-japan.html',
+  'mahjong-guangxi.html',
   'zhajinhua.html',
   'cardtrain.html',
   'account.html',
   'fx.css',
   'fx.js',
+  'novels_index.js',
   'assets/ink-gold-banner.webp',
-  'apps/shot-vault.png',
-  'apps/shot-quiz.png',
-  'apps/shot-med.png',
   'sounds.js',
   'rank.js',
   'net.js',
-  'peerjs.min.js',
-  'novels_data.js',
   'manifest.json',
   'icon-192.png',
-  'icon-512.png'
+  'icon-512.png',
+  'favicon.ico'
 ];
 
+// 每批并发数：88 个请求同时打出去会在手机端造成带宽争抢和内存峰值
+const PRECACHE_CONCURRENCY = 6;
+
+async function precache(list, cache) {
+  let cursor = 0;
+  const workers = Array.from({ length: Math.min(PRECACHE_CONCURRENCY, list.length) }, async () => {
+    while (cursor < list.length) {
+      const url = list[cursor++];
+      try {
+        await cache.add(url);
+      } catch (err) {
+        // 单个资源失败不影响其余资源，安装继续；发布前由 tools/audit_static.mjs 校验清单
+        console.warn('[SW] 预缓存失败:', url, err);
+      }
+    }
+  });
+  await Promise.all(workers);
+}
+
 self.addEventListener('install', (e) => {
-  e.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {})
-  );
+  e.waitUntil(caches.open(CACHE_NAME).then((cache) => precache(ASSETS, cache)));
   self.skipWaiting();
 });
 
@@ -149,11 +175,15 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
 
+  let url;
+  try { url = new URL(req.url); } catch (err) { return; }
+  // 只接管同源请求：账号后端（127.0.0.1:5000）、PeerJS 信令、STUN 等跨域请求交还浏览器，
+  // 否则后端离线时会被 SW 伪造成 504，前端无法区分“服务没开”和“页面离线”。
+  if (url.origin !== self.location.origin) return;
+
   // 0) APK 安装包：已迁至 GitHub Release 托管，本站不再提供 .apk。
   //    此规则仅作兜底，避免残留 .apk 请求（静刷约 43 MB）写入离线缓存撑爆配额。
-  try {
-    if (new URL(req.url).pathname.toLowerCase().endsWith('.apk')) return;
-  } catch (e) {}
+  if (url.pathname.toLowerCase().endsWith('.apk')) return;
 
   // 1) 页面导航（HTML）：网络优先，保证每次打开都是最新版（根治“首次显示旧版、要再刷新一次”）；
   //    断网时才回退缓存，实现离线可开。
@@ -172,8 +202,8 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // 2) 小说数据文件：网络优先，保证内容更新立即生效；断网时才回退缓存
-  if (new URL(req.url).pathname.endsWith('/novels_data.js')) {
+  // 2) 书库正文分卷：网络优先，保证内容更新立即生效；首次阅读后进入缓存，之后断网可读
+  if (/\/novels_content_[^/]*\.js$/.test(url.pathname)) {
     e.respondWith((async () => {
       try {
         const resp = await fetch(req);
@@ -183,7 +213,9 @@ self.addEventListener('fetch', (e) => {
         }
         return resp;
       } catch (err) {
-        return (await caches.match(req, { ignoreSearch: true })) || (await caches.match('novels_data.js'));
+        const hit = await caches.match(req, { ignoreSearch: true });
+        if (hit) return hit;
+        return new Response('', { status: 504, statusText: 'Offline' });
       }
     })());
     return;
@@ -216,8 +248,23 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // 4) 其余静态资源：缓存优先，未命中走网络
+  // 4) 其余同源静态资源：缓存优先，未命中走网络并写入缓存
+  //    （截图、联机库等低频大资源就靠这一步做“首次使用即缓存”，不占 install 流量）
   e.respondWith(
-    caches.match(req).then((cached) => cached || fetch(req).catch(() => cached))
+    caches.match(req).then((cached) => {
+      if (cached) return cached;
+      return fetch(req)
+        .then((resp) => {
+          if (resp && resp.ok && resp.type === 'basic') {
+            const copy = resp.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
+          }
+          return resp;
+        })
+        .catch(() =>
+          // 离线且未命中缓存时必须返回真正的 Response，不能把 undefined 交给 respondWith
+          new Response('', { status: 504, statusText: 'Offline' })
+        );
+    })
   );
 });

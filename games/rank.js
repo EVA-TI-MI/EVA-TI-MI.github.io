@@ -1,15 +1,44 @@
 /* ===== 妙搭小站 · 账号与排行榜客户端 rank.js =====
- * 后端：本机 Flask + MySQL（默认 http://127.0.0.1:5000，可 localStorage.miaodaApiBase 覆盖）
+ * 后端地址优先级：localStorage.miaodaApiBase > PUBLIC_API 常量 > 本机/局域网自动探测。
+ * 公网后端部署后，把下面 PUBLIC_API 填成后端地址（HTTPS）即可。
  * 用法：<script src="rank.js"></script>
  *   window.RANK.isAuthed() / login() / logout() / register() / report(game,score,meta)
  * 登录后每 60s 自动扫描 localStorage 中全部游戏的最佳成绩并补录到后端。
  */
 (function () {
   'use strict';
+  var PUBLIC_API = ''; // 例：'https://api.example.com'
   var API = 'http://127.0.0.1:5000';
-  try { if (localStorage.getItem('miaodaApiBase')) API = localStorage.getItem('miaodaApiBase'); } catch (e) {}
+  try {
+    var savedBase = localStorage.getItem('miaodaApiBase');
+    if (savedBase) {
+      API = savedBase;
+    } else if (PUBLIC_API) {
+      API = PUBLIC_API;
+    } else {
+      var host = location.hostname;
+      // 仅当页面通过局域网 IP 打开（如手机访问本机电脑）时，自动指向同一主机的后端；
+      // 公网域名（如 GitHub Pages）不自动拼接 :5000，避免生成无效地址。
+      var isLan = /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host);
+      if (isLan) API = location.protocol + '//' + host + ':5000';
+    }
+  } catch (e) {}
   var TOKEN_KEY = 'miaodaToken', USER_KEY = 'miaodaUser';
   var warned = false;
+
+  function isSecureTransport() {
+    try {
+      var u = new URL(API);
+      var h = (u.hostname || '').toLowerCase();
+      return u.protocol === 'https:' || h === '127.0.0.1' || h === 'localhost' || h === '::1' || h === '[::1]';
+    } catch (e) {
+      return false;
+    }
+  }
+  var INSECURE_MSG = '账号功能需要 HTTPS 或仅在本机使用；局域网 HTTP 已禁用登录/注册';
+  function isSensitivePath(path) {
+    return /^\/api\/(register|login|logout|me|score|scores-batch)(\/|$)/.test(path);
+  }
 
   function warnOnce() {
     if (!warned) { warned = true; console.warn('[排行榜] 后端未启动或不可达：请在本机运行 server/start.bat'); }
@@ -17,6 +46,9 @@
   function getToken() { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } }
   function getUser() { try { return JSON.parse(localStorage.getItem(USER_KEY) || 'null'); } catch (e) { return null; } }
   function api(path, opts) {
+    if (isSensitivePath(path) && !isSecureTransport()) {
+      return Promise.resolve({ ok: false, msg: INSECURE_MSG });
+    }
     opts = opts || {};
     opts.headers = opts.headers || {};
     var t = getToken();
@@ -73,7 +105,7 @@
 
   var RANK = {
     apiBase: API,
-    isAuthed: function () { return !!getToken(); },
+    isAuthed: function () { return !!getToken() && isSecureTransport(); },
     getUser: getUser,
 
     register: function (username, password, nickname) {
@@ -87,7 +119,8 @@
     logout: function () {
       var t = getToken();
       localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(USER_KEY);
-      if (t) { try { fetch(API + '/api/logout', { method: 'POST', headers: { 'Authorization': 'Bearer ' + t } }); } catch (e) {} }
+      // 绝不把 Bearer token 发到 HTTP 局域网地址
+      if (t && isSecureTransport()) { try { fetch(API + '/api/logout', { method: 'POST', headers: { 'Authorization': 'Bearer ' + t } }); } catch (e) {} }
     },
     _setAuth: function (d) {
       try {
