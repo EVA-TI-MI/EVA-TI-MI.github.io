@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="妙搭小站 · 节奏小游戏：音符沿轨道下落，踩准判定线击打，Perfect/Good/Miss 判定，冲击最高连击。">
 <meta name="theme-color" content="#0f0d08">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -53,6 +54,8 @@
   .keybtn{height:56px;border-radius:12px;border:1px solid var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);
     color:var(--c);font-size:18px;font-family:"STKaiti","KaiTi",serif;letter-spacing:2px;cursor:pointer;user-select:none;-webkit-user-select:none;}
   .keybtn:active{background:color-mix(in srgb,var(--c) 40%,transparent);}
+  .keybtn.hit{ background:color-mix(in srgb,var(--c) 62%,transparent); color:#fff; transform:scale(.93); box-shadow:0 0 18px color-mix(in srgb,var(--c) 70%,transparent); }
+  .hitline.pulse{ background:#fff; box-shadow:0 0 18px #fff,0 0 34px var(--gold); }
   .hidden{display:none !important;}
   .endbox{text-align:center;}
   .grade{font-family:"STKaiti","KaiTi",serif;font-size:64px;letter-spacing:6px;color:var(--c);margin:8px 0;}
@@ -162,23 +165,21 @@
     ctx=new AC(); master=ctx.createGain(); master.gain.value=.8; master.connect(ctx.destination);
     return ctx;
   }
-  function playNote(m,t){
+  function playNote(m,tCtx){
     var o=ctx.createOscillator(),g=ctx.createGain();
     o.type='triangle'; o.frequency.value=freq(m);
-    g.gain.setValueAtTime(.0001,t);
-    g.gain.exponentialRampToValueAtTime(.3,t+.02);
-    g.gain.exponentialRampToValueAtTime(.0001,t+.5);
+    g.gain.setValueAtTime(.0001,tCtx);
+    g.gain.exponentialRampToValueAtTime(.3,tCtx+.02);
+    g.gain.exponentialRampToValueAtTime(.0001,tCtx+.5);
     o.connect(g); g.connect(master);
-    o.start(t); o.stop(t+.55);
+    o.start(tCtx); o.stop(tCtx+.55);
   }
 
-  // ===== 游戏循环 =====
+  // ===== 游戏循环（统一用 performance 时钟，彻底不依赖音频时钟，移动端静音/挂起也能正常下落与判定） =====
   var notes=[],raf=null,gameStart=0,H=380,lead=2.2,t0Perf=0;
   var score=0,combo=0,maxCombo=0,pf=0,gd=0,ms=0,hitted=0;
   var lanes=[],judgeEl=$('judge');
   function cur(){
-    // AudioContext 时钟优先；上下文被挂起（如无音频设备/静音键）时回退性能时钟，保证游戏不卡死
-    if(ctx && ctx.state==='running') return ctx.currentTime;
     return (performance.now()-t0Perf)/1000;
   }
 
@@ -197,21 +198,24 @@
     stage.querySelectorAll('.note').forEach(function(e){e.remove();});
     score=0;combo=0;maxCombo=0;pf=0;gd=0;ms=0;hitted=0;
     updateStats();
-    // 生成谱面实例
+    // 生成谱面实例：下落/判定用 performance 时钟，发声用 AudioContext 时钟，两者解耦
     var beatDur=.5/speed;
-    gameStart=ctx.currentTime+0.4;
+    var delay=0.5;                     // 开始前的预备时长（秒）
+    var t0PerfSec=performance.now()/1000;
+    var ctxBase=ctx.currentTime;
+    gameStart=t0PerfSec+delay;
     notes=SONGS[song].map(function(n){
       var el=document.createElement('div'); el.className='note';
       lanes[n.lane].appendChild(el);
       var inst={t:gameStart+n.t*beatDur, lane:n.lane, n:n.n, el:el, done:false};
-      playNote(n.n,inst.t);
+      playNote(n.n, ctxBase+delay+n.t*beatDur);
       return inst;
     });
     playing=true;
     showPanel('game');
     t0Perf=performance.now();
-    clearTimeout(raf);
-    raf=setTimeout(loop,16);
+    if(raf) cancelAnimationFrame(raf);
+    raf=requestAnimationFrame(loop);
   }
 
   function loop(){
@@ -235,7 +239,7 @@
     // 结束判定
     var lastT=notes.length?notes[notes.length-1].t:0;
     if(hitted>=notes.length || (notes.length && now>lastT+1.2)){ endGame(); return; }
-    raf=setTimeout(loop,16);
+    raf=requestAnimationFrame(loop);
   }
 
   function hitLane(l){
@@ -247,17 +251,39 @@
       var d=Math.abs(nt.t-now);
       if(d<bestD){ bestD=d; bestN=nt; }
     }
+    // 按键即时视觉反馈（不管是否击中，先亮一下，让“点到了”有明确回应）
+    flashKey(l);
     if(bestN && bestD<=0.1){
       bestN.done=true; hitted++;
       bestN.el.remove();
       if(bestD<=0.04){ pf++; score+=100+combo*2; flash('PERFECT','pf'); }
       else{ gd++; score+=50; flash('GOOD','gd'); }
       combo++; if(combo>maxCombo) maxCombo=combo;
+      // 命中时判定线闪光
+      pulseLine(l);
     }else{
       // 空打不惩罚，仅中断连击
       combo=0;
     }
     updateStats();
+  }
+
+  function flashKey(l){
+    var btns=document.querySelectorAll('.keybtn');
+    if(btns[l]){
+      btns[l].classList.remove('hit');
+      void btns[l].offsetWidth;
+      btns[l].classList.add('hit');
+      setTimeout(function(){ btns[l].classList.remove('hit'); },140);
+    }
+  }
+  function pulseLine(l){
+    var line=lanes[l]?lanes[l].querySelector('.hitline'):null;
+    if(!line) return;
+    line.classList.remove('pulse');
+    void line.offsetWidth;
+    line.classList.add('pulse');
+    setTimeout(function(){ line.classList.remove('pulse'); },180);
   }
 
   function flash(txt,cls){

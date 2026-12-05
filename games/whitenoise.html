@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="妙搭小站 · 白噪音：白/粉/棕噪音与雨声、风扇等多音源自由混音，调节音量与滤波，专注助眠两相宜。">
 <meta name="theme-color" content="#12141c">
 <link rel="manifest" href="manifest.json">
 <title>白噪音 · 效率 — 妙搭小站</title>
@@ -88,29 +89,30 @@ function noiseSource(){
   return src;
 }
 function build(spec){
+  // 返回 { tail, stop }：tail 是接到 master 的链尾节点，stop 负责真正停掉所有声源。
   var src=noiseSource();
-  var node=src;
+  var tail=src;
+  var extraSources=[src];
   if(spec.filter){
     var f=ctx.createBiquadFilter();
     f.type=spec.filter;
     if(spec.filter==='lowpass'||spec.filter==='highpass')f.frequency.value=spec.freq;
     else{f.type='bandpass';f.frequency.value=spec.freq;f.Q.value=1.2;}
-    node.connect(f);node=f;
+    tail.connect(f);tail=f;
   }
   if(spec.mod){
-    // 海浪：用 LFO 调制增益
+    // 海浪：用 LFO 调制增益（LFO 本身是声源，需随停止一起停）
     var g=ctx.createGain();g.gain.value=0.5;
     var lfo=ctx.createOscillator();lfo.frequency.value=0.12;
     var lfoG=ctx.createGain();lfoG.gain.value=0.35;
     lfo.connect(lfoG);lfoG.connect(g.gain);
-    node.connect(g);node=g;lfo.start();
-    node=g;
+    tail.connect(g);tail=g;
+    extraSources.push(lfo);
   }
   if(spec.id==='fire'){
-    // 篝火：随机短促噪声脉冲，模拟噼啪
+    // 篝火：低频噪声基底 + 高通噼啪脉冲，两路合成
     var g2=ctx.createGain();g2.gain.value=0.6;
-    node.connect(g2);node=g2;
-    // 叠加噼啪
+    tail.connect(g2);tail=g2;
     var crack=ctx.createBufferSource();
     var len2=ctx.sampleRate*1;
     var buf2=ctx.createBuffer(1,len2,ctx.sampleRate);
@@ -118,21 +120,23 @@ function build(spec){
     for(var i=0;i<len2;i++)d2[i]=(Math.random()<0.02?(Math.random()*2-1):(Math.random()*2-1)*0.1);
     crack.buffer=buf2;crack.loop=true;
     var hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=3000;
-    crack.connect(hp);hp.connect(g2);crack.start();
+    crack.connect(hp);hp.connect(g2);
+    extraSources.push(crack);
   }
-  return node;
+  // 声源统一 start（BufferSource 与 Oscillator 都有 start）
+  extraSources.forEach(function(s){ try{ s.start(); }catch(e){} });
+  return { tail:tail, stop:function(){ extraSources.forEach(function(s){ try{ s.stop(); }catch(e){} }); } };
 }
 function toggle(id){
   ensureCtx();
   if(playing[id]){
-    try{playing[id].stop();}catch(e){}
+    try{ playing[id].stop(); }catch(e){}
     delete playing[id];
   }else{
     var spec=SOUNDS.filter(function(s){return s.id===id;})[0];
-    var node=build(spec);
-    node.connect(master);
-    node.start();
-    playing[id]=node;
+    var built=build(spec);
+    built.tail.connect(master);
+    playing[id]=built;
   }
   render();
 }

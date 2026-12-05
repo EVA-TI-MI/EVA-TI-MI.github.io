@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="妙搭小站 · 数字华容道：4×4 数字滑块，把打乱的 1–15 逐格滑回顺序排列；点选空格邻块移动，记录最少步数与最佳用时。">
 <meta name="theme-color" content="#12141c">
 <link rel="manifest" href="manifest.json">
 <title>数字华容道 · 休闲 — 妙搭小站</title>
@@ -35,10 +36,15 @@
     font-weight:700;font-size:clamp(16px,5.4vw,30px);transition:.18s;box-shadow:0 2px 6px rgba(0,0,0,.4);}
   .tile:hover{transform:scale(1.03);border-color:var(--gold);}
   .tile.blank{background:transparent;border-color:transparent;box-shadow:none;cursor:default;}
+  .tile.press{transform:scale(.94);border-color:var(--gold);box-shadow:0 0 12px rgba(232,199,122,.45);}
   .rules{width:100%;max-width:560px;margin-top:12px;padding:12px 14px;background:rgba(255,255,255,.03);
     border:1px solid var(--line);border-radius:10px;font-size:12.5px;line-height:1.9;color:var(--sub);}
   .rules b{color:var(--gold);font-weight:normal;}
   .foot{margin-top:16px;color:#566079;font-size:12px;letter-spacing:2px;text-align:center;}
+  /* 触摸设备：关闭 hover 缩放，避免长按粘连影响拖动 */
+  @media (hover:none){
+    .tile:hover{transform:none;}
+  }
   .win{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,12,18,.75);z-index:9;}
   .win.show{display:flex;}
   .winbox{background:#1a2030;border:1px solid var(--gold);border-radius:16px;padding:34px 48px;text-align:center;}
@@ -120,33 +126,89 @@ function render(){
     var v=grid[r][c];
     if(v===0)tile.classList.add('blank');
     else tile.textContent=v;
-    tile.addEventListener('click',function(){clickTile(parseInt(this.dataset.r,10),parseInt(this.dataset.c,10));});
     tile.setAttribute('data-r',r);tile.setAttribute('data-c',c);
+    bindTile(tile,r,c);
     b.appendChild(tile);
   }
   $('status').textContent=solved?'':'用时 '+fmt(time)+' · 步数 '+steps;
 }
-function fmt(t){var m=Math.floor(t/60),s=t%60;return (m<10?'0':'')+m+':'+(s<10?'0':'')+s;}
-function findBlank(){for(var r=0;r<N;r++)for(var c=0;c<N;c++)if(grid[r][c]===0)return[r,c];}
-function clickTile(r,c){
+function bindTile(tile,r,c){
+  // pointerdown 即时响应（鼠标+触摸统一），消除移动端 click 300ms 延迟与点击丢失
+  tile.addEventListener('pointerdown',function(e){
+    e.preventDefault();
+    moveFrom(r,c,tile);
+  });
+}
+// 从 (r,c) 尝试向空格滑动：点按即移动；支持按住后向相邻空格方向滑动
+function moveFrom(r,c,tile){
   if(solved)return;
   var b=findBlank();
-  // 相邻判断
   if(Math.abs(r-b[0])+Math.abs(c-b[1])===1){
-    grid[b[0]][b[1]]=grid[r][c];
-    grid[r][c]=0;
-    steps++;
-    if(isWin()){
-      solved=true;stopTimer();
-      var best={};try{best=JSON.parse(localStorage.getItem(BEST_KEY)||'{}');}catch(e){}
-      var isNew=false;
-      if(!best['15p']||time<best['15p']){best['15p']=time;isNew=true;try{localStorage.setItem(BEST_KEY,JSON.stringify(best));}catch(e){}}
-      $('winText').innerHTML='用时 <b>'+fmt(time)+'</b> · 步数 '+steps+(isNew?'<br><b style="color:var(--gold)">新纪录！</b>':'');
-      $('win').classList.add('show');
-    }
-    render();
+    // 与空格相邻，直接滑入
+    applyMove(r,c);
+    if(tile)tile.classList.add('press');
+    setTimeout(function(){ if(tile)tile.classList.remove('press'); },120);
+  } else {
+    // 不相邻：尝试“行/列”方向滑到空格（把该行/列的空格朝方块方向推）
+    trySlideRowCol(r,c,tile);
   }
 }
+function applyMove(r,c){
+  var b=findBlank();
+  grid[b[0]][b[1]]=grid[r][c];
+  grid[r][c]=0;
+  steps++;
+  if(isWin()){
+    solved=true;stopTimer();
+    var best={};try{best=JSON.parse(localStorage.getItem(BEST_KEY)||'{}');}catch(e){}
+    var isNew=false;
+    if(!best['15p']||time<best['15p']){best['15p']=time;isNew=true;try{localStorage.setItem(BEST_KEY,JSON.stringify(best));}catch(e){}}
+    $('winText').innerHTML='用时 <b>'+fmt(time)+'</b> · 步数 '+steps+(isNew?'<br><b style="color:var(--gold)">新纪录！</b>':'');
+    $('win').classList.add('show');
+  }
+  render();
+}
+// 同列/同行上，把空格连续“移”向被点击方块，实现一次滑动带动整行/整列滑动
+function trySlideRowCol(r,c,tile){
+  var b=findBlank();
+  if(b[0]===r){ // 同一行：空格水平移动
+    var step = c>b[1]?1:-1;
+    var cc=b[1];
+    while(cc!==c){
+      var nc=cc+step;
+      grid[r][cc]=grid[r][nc]; grid[r][nc]=0;
+      cc=nc; steps++;
+    }
+    render();
+    if(tile)tile.classList.add('press');
+    setTimeout(function(){ if(tile)tile.classList.remove('press'); },120);
+    checkWinAfterSlide();
+  } else if(b[1]===c){ // 同一列：空格垂直移动
+    var step2 = r>b[0]?1:-1;
+    var rr=b[0];
+    while(rr!==r){
+      var nr=rr+step2;
+      grid[rr][c]=grid[nr][c]; grid[nr][c]=0;
+      rr=nr; steps++;
+    }
+    render();
+    if(tile)tile.classList.add('press');
+    setTimeout(function(){ if(tile)tile.classList.remove('press'); },120);
+    checkWinAfterSlide();
+  }
+}
+function checkWinAfterSlide(){
+  if(isWin()){
+    solved=true;stopTimer();
+    var best={};try{best=JSON.parse(localStorage.getItem(BEST_KEY)||'{}');}catch(e){}
+    var isNew=false;
+    if(!best['15p']||time<best['15p']){best['15p']=time;isNew=true;try{localStorage.setItem(BEST_KEY,JSON.stringify(best));}catch(e){}}
+    $('winText').innerHTML='用时 <b>'+fmt(time)+'</b> · 步数 '+steps+(isNew?'<br><b style="color:var(--gold)">新纪录！</b>':'');
+    $('win').classList.add('show');
+  }
+}
+function fmt(t){var m=Math.floor(t/60),s=t%60;return (m<10?'0':'')+m+':'+(s<10?'0':'')+s;}
+function findBlank(){for(var r=0;r<N;r++)for(var c=0;c<N;c++)if(grid[r][c]===0)return[r,c];}
 function isWin(){
   for(var r=0;r<N;r++)for(var c=0;c<N;c++){
     if(grid[r][c]!==r*N+c+1&&!(r===N-1&&c===N-1&&grid[r][c]===0))return false;

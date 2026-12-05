@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="妙搭小站 · 墨渊阁：精品书库免费畅读，进度精确到章内位置；排版主题自由调、自动滚屏、书签目录、TXT 导出，三引擎有声朗读。">
 <!-- 在线TTS(百度gettts)校验Referer：第三方页面带Referer会被返回空，全站不依赖Referer授权，故统一不发送，兼容手机流量/微信/X5 -->
 <meta name="referrer" content="no-referrer">
 <meta name="creative-medium" content="interactive-prototype">
@@ -1599,7 +1600,7 @@ img { max-width: 100%; display: block; }
   position: absolute;
   bottom: calc(100% + 8px);
   right: 0;
-  z-index: 2400;
+  z-index: 2600;
   flex-direction: column;
   gap: 10px;
   padding: 12px 14px;
@@ -1612,6 +1613,11 @@ img { max-width: 100%; display: block; }
 }
 .reader-more-panel.show { display: flex; }
 .reader-more-panel .reader-tool-group { flex-wrap: wrap; }
+/* 点击面板外部关闭的遮罩：低于面板、高于正文，既拦截穿透又能点一下关闭 */
+.reader-more-scrim {
+  position: fixed; inset: 0; z-index: 2550;
+  background: rgba(0,0,0,.18);
+}
 
 /* B1 本地账号锁 */
 .auth-lock {
@@ -1952,8 +1958,10 @@ img { max-width: 100%; display: block; }
   <div class="toast" id="toast"></div>
 </div>
 
-<script src="novels_data.js?v=20261107e"></script>
-<script src="novels/fengzi/fengzi_index.js"></script>
+<script src="novels_index.js?v=20261202"></script>
+<!-- 本地扩展书库：novels/ 属于用户私有内容，静态服务器按安全策略拒绝 /novels/；
+     仅在 file:// 本地打开时加载，HTTP 访问不发出请求，避免 403 与控制台报错。 -->
+<script>if(location.protocol==='file:')document.write('<script src="novels/fengzi/fengzi_index.js"><\/script>');</script>
 <script>
 // ==================== Data ====================
 const CATEGORIES = [
@@ -2041,6 +2049,7 @@ try {
 }
 
 // 包装 openReader：打开带 lazyFile 的书籍时，先注入对应正文脚本再进入阅读器
+// 正文脚本（novels_content_<id>.js / 风姿分卷）只在真正阅读时才加载，书阁首屏不再背 2MB 数据
 window.FENGZI_LOADING = window.FENGZI_LOADING || {};
 (function() {
   var _origOpenReader = window.openReader;
@@ -2053,14 +2062,16 @@ window.FENGZI_LOADING = window.FENGZI_LOADING || {};
       s.onload = function() {
         window.FENGZI_LOADING[bookId] = false;
         book._lazyLoaded = true;
-        if (window.FENGZI_PAYLOAD && window.FENGZI_PAYLOAD[bookId]) {
-          book.realContent = window.FENGZI_PAYLOAD[bookId];
+        var payload = (window.NOVELS_PAYLOAD && window.NOVELS_PAYLOAD[bookId])
+          || (window.FENGZI_PAYLOAD && window.FENGZI_PAYLOAD[bookId]);
+        if (payload) {
+          book.realContent = payload;
         }
         _origOpenReader(bookId, chapter);
       };
       s.onerror = function() {
         window.FENGZI_LOADING[bookId] = false;
-        console.warn('[墨渊阁] 风姿物语正文加载失败:', book.lazyFile);
+        console.warn('[墨渊阁] 正文加载失败:', book.lazyFile);
         _origOpenReader(bookId, chapter);
       };
       document.head.appendChild(s);
@@ -2079,6 +2090,10 @@ function generateChapterTitle(bookId, chapterNum) {
   const book = getBookById(bookId);
   if (book && book.realContent && book.realContent[chapterNum - 1]) {
     return book.realContent[chapterNum - 1].title;
+  }
+  // 正文尚未按需加载时，用索引里的真实章节标题，避免目录显示生成的占位标题
+  if (book && book.chapterTitles && book.chapterTitles[chapterNum - 1]) {
+    return book.chapterTitles[chapterNum - 1];
   }
   const titles = [
     '楔子', '第一章 初入江湖', '第二章 意外之喜', '第三章 暗流涌动', '第四章 风云际会',
@@ -3368,6 +3383,8 @@ function onChapterFilter(v){ chapterFilter = v; const body=document.getElementBy
 }
 
 function toggleReaderTools() {
+  // 点击正文切换工具栏显隐时，若“更多”面板还开着，先彻底关闭，避免 fixed 面板残留拦截点击
+  if (readerMoreOpen) closeReaderMore();
   readerToolsVisible = !readerToolsVisible;
   const header = document.getElementById('readerHeader');
   const footer = document.getElementById('readerFooter');
@@ -3757,14 +3774,14 @@ function ttsBuildEnginePicker() {
         '<p>检测到当前环境（微信/QQ 内置浏览器）没有系统语音，可选择两种方式听书：</p>' +
       '</div>' +
       '<div class="tts-engine-opt" onclick="ttsChooseEngine(\'online\')">' +
-        '<div class="tts-engine-opt-t">📶 流量充足 · 在线高清</div>' +
-        '<div class="tts-engine-opt-d">需联网，标准女声、即点即读、不占存储空间</div>' +
+        '<div class="tts-engine-opt-t">📶 流量充足 · 在线高清（百度在线语音）</div>' +
+        '<div class="tts-engine-opt-d">需联网；当前段落文本会发送到百度翻译 TTS 接口合成，标准女声、即点即读、不占存储空间</div>' +
       '</div>' +
       '<div class="tts-engine-opt" onclick="ttsChooseEngine(\'offline\')">' +
         '<div class="tts-engine-opt-t">💾 流量紧张 · 离线引擎</div>' +
         '<div class="tts-engine-opt-d">首次需下载约 45MB 语音引擎（较慢，仅一次），之后<b>断网也能听</b>，含多种音色</div>' +
       '</div>' +
-      '<p class="tts-help-tip">之后可在听书栏「音源」随时切换；离线引擎会在本机缓存，第二次打开无需再下载。</p>' +
+      '<p class="tts-help-tip">之后可在听书栏「音源」随时切换；离线引擎会在本机缓存，第二次打开无需再下载。在线朗读会把当前段落文本发送给百度。</p>' +
     '</div>');
 }
 function ttsShowEnginePicker() {
@@ -5251,15 +5268,30 @@ async function ttsImportPack(file) {
 }
 
 let readerMoreOpen = false;
+let readerMoreScrim = null;
 function toggleReaderMore() {
-  readerMoreOpen = !readerMoreOpen;
+  if (readerMoreOpen) { closeReaderMore(); } else { showReaderMore(); }
+}
+function showReaderMore() {
+  readerMoreOpen = true;
   const p = document.getElementById('readerMorePanel');
-  if (p) p.classList.toggle('show', readerMoreOpen);
+  if (p) p.classList.add('show');
+  ensureReaderMoreScrim();
+}
+function ensureReaderMoreScrim() {
+  // 全屏遮罩：点击面板外的任何区域即关闭，同时阻断对底层阅读页的点击穿透
+  if (!readerMoreScrim) {
+    readerMoreScrim = document.createElement('div');
+    readerMoreScrim.className = 'reader-more-scrim';
+    readerMoreScrim.addEventListener('click', function () { closeReaderMore(); });
+  }
+  if (!readerMoreScrim.parentNode) document.body.appendChild(readerMoreScrim);
 }
 function closeReaderMore() {
   readerMoreOpen = false;
   const p = document.getElementById('readerMorePanel');
   if (p) p.classList.remove('show');
+  if (readerMoreScrim && readerMoreScrim.parentNode) readerMoreScrim.parentNode.removeChild(readerMoreScrim);
 }
 
 // 独立录音器：单纯录音 → 试听 → 保存到手机(下载) / 系统分享(可选择微信、QQ 等)

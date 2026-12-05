@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="妙搭小站 · 斗地主：经典三人斗地主，完整牌型判定与双 AI 对手，叫地主与炸弹翻倍，连胜可查。">
 <meta name="theme-color" content="#16130c">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -120,7 +121,7 @@
 <div class="wrap">
   <div class="top">
     <a class="back" href="cards-hub.html">← 返回卡牌</a>
-    <div class="ttl">斗地主</div>
+    <div class="ttl" role="heading" aria-level="1">斗地主</div>
     <div class="hdrbtns">
       <button class="hbtn" id="btnRules">规则</button>
       <button class="hbtn" id="btnNew">新局</button>
@@ -341,6 +342,9 @@ function newDeck(){
 function sortHand(h){ h.sort(function(a,b){ return a.r-b.r || a.s-b.s; }); }
 
 function newGame(){
+  // 无论从结算弹层、顶部“新局”还是“再来一局”进入，先收起所有弹层，避免结算遮罩残留在顶层拦截点击
+  document.getElementById('endMask').classList.add('hidden');
+  document.getElementById('bidMask').classList.add('hidden');
   var deck=newDeck();
   G={ players:[
         {hand:deck.slice(0,17), name:'你', isAI:false, role:'', sel:{}},
