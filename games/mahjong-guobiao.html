@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="国标麻将竞技规则：81个番种标准算法、8番起胡，有花牌能吃牌，三名AI陪打，纯本地单机。">
+<meta name="description" content="国标麻将竞技规则：8番起胡，含十三幺、九莲宝灯、大三元、字一色等字牌番种，有花牌能吃牌，三名AI陪打，纯本地单机。">
 <meta name="theme-color" content="#b98cff">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%230d120f'/%3E%3Crect x='18' y='22' width='64' height='56' rx='8' fill='%23f4ecd8'/%3E%3Ctext x='50' y='60' font-size='34' text-anchor='middle' font-family='serif' fill='%232e7d5b'%3E%E5%92%8C%3C/text%3E%3C/svg%3E">
@@ -82,6 +82,10 @@
   .rbox b{color:var(--gold);}
   .rbox .dev{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;font-size:10px;
     color:#ffb980;background:rgba(255,140,60,.12);border:1px solid rgba(255,140,60,.3);}
+
+/* 字牌：单字居中，去掉右侧数字位 */
+.tile.z{color:#c8b6ff;border-color:rgba(200,182,255,.45);}
+.tile.z .s{display:none;}
 </style>
 </head>
 <body>
@@ -99,7 +103,7 @@
   <span class="pill">积分 <b id="scoreInfo">0</b></span>
 </div>
 
-<div class="rbox"><b>国标麻将·竞技</b> 规则：起手 13 张、有花牌（春夏秋冬梅兰竹菊，摸到补牌）、能吃牌、无赖子；<b>8 番起胡</b>（不满 8 番不能胡）。已实现核心番种：清一色 24、七对 24、混一色 6、碰碰胡 6、全带幺 4、断幺 2、门前清 2、平胡 2、不求人 4、自摸 1、杠上开花 8、海底捞月 8、花牌每张 1、杠 +1，可叠加。计分按番数。<span class="dev">核心番种已实装</span></div>
+<div class="rbox"><b>国标麻将·竞技</b> 规则：起手 13 张、有花牌（春夏秋冬梅兰竹菊，摸到补牌）、能吃牌、无赖子；<b>8 番起胡</b>（不满 8 番不能胡）。已实现番种（含字牌）：十三幺 88、九莲宝灯 88、大四喜 88、大三元 88、绿一色 88、四杠 88、小四喜 64、小三元 64、字一色 64、清幺九 64、混幺九 32、三杠 32、清一色 24、七对 24、三风刻 12、混一色 6、碰碰胡 6、全求人 6、双杠 6、全带幺 4、不求人 4、箭刻 2/副、断幺 2、门前清 2、幺九刻 1/副、无字 1、缺一门 1、自摸 1、花牌每张 1、杠上开花 8、海底捞月 8，可叠加。计分按番数。<span class="dev">主流番种已实装</span></div>
 
 <div class="board">
   <div class="opp" id="opp1"></div>
@@ -164,6 +168,11 @@
 var SUITS=[['m','万'],['p','筒'],['s','条']];
 var NUM=[1,2,3,4,5,6,7,8,9];
 var TILES=[]; SUITS.forEach(function(su){ NUM.forEach(function(n){ TILES.push(su[0]+n); }); });
+// ---- 字牌：东南西北中发白，每种 4 张（合计 28 张）----
+var HONORS=['z1','z2','z3','z4','z5','z6','z7'];
+var HONOR_NAMES={'z1':'东','z2':'南','z3':'西','z4':'北','z5':'中','z6':'发','z7':'白'};
+var ALL_TILES=TILES.concat(HONORS);
+function isHonor(t){ return !!t && t[0]==='z'; }
 var FLOWERS=['f1','f2','f3','f4','f5','f6','f7','f8'];
 var FLOWER_NAMES={'f1':'春','f2':'夏','f3':'秋','f4':'冬','f5':'梅','f6':'兰','f7':'竹','f8':'菊'};
 function isFlower(t){ return t && t[0]==='f'; }
@@ -188,7 +197,7 @@ function num(t){return +t.slice(1);}
 function su(t){return t[0];}
 function nxt(t){return su(t)+ (num(t)+1);}
 function prev(t){return su(t)+ (num(t)-1);}
-function tileLabel(t){ if(isFlower(t)) return FLOWER_NAMES[t]||'花'; var s=t[0],n=t.slice(1);var name='';SUITS.forEach(function(x){if(x[0]===s)name=x[1];});return name+n;}
+function tileLabel(t){ if(isFlower(t)) return FLOWER_NAMES[t]||'花'; if(isHonor(t)) return HONOR_NAMES[t]||'字'; var s=t[0],n=t.slice(1);var name='';SUITS.forEach(function(x){if(x[0]===s)name=x[1];});return name+n;}
 function riverCount(t){var c=0;S.rivers.forEach(function(r){c+=count(r,t);});return c;}
 
 // ---------- 牌型判定 ----------
@@ -200,7 +209,7 @@ function canFormMeldsN(m,left){
   var k=keys[i];
   if(m[k]>=3){ m[k]-=3; if(canFormMeldsN(m,left-1)){m[k]+=3;return true;} m[k]+=3; }
   var n=num(k);
-  if(n<=7){ var k1=su(k)+(n+1),k2=su(k)+(n+2);
+  if(!isHonor(k)&&n<=7){ var k1=su(k)+(n+1),k2=su(k)+(n+2);
     if(m[k1]>0&&m[k2]>0){ m[k]--;m[k1]--;m[k2]--; if(canFormMeldsN(m,left-1)){m[k]++;m[k1]++;m[k2]++;return true;} m[k]++;m[k1]++;m[k2]++; }
   }
   return false;
@@ -233,7 +242,7 @@ function winTiles(hand,meldCount){
   Object.keys(uniq).forEach(function(d){
     var idx=hand.indexOf(d);
     var h=hand.slice(); h.splice(idx,1);
-    TILES.forEach(function(t){
+    ALL_TILES.forEach(function(t){
       if(count(hand,t)>=4) return;
       if(canWinWith(h.concat([t]),meldCount)&&out.indexOf(t)<0) out.push(t);
     });
@@ -242,77 +251,168 @@ function winTiles(hand,meldCount){
 }
 function meldCountOf(p){ return S.exposed[p.i].length; }
 
-// ---- 国标麻将：番种计算（核心子集） ----
+// ---- 国标麻将：番种计算（含字牌番种） ----
+function gbAllTriplets(hand){
+  var m=cmap(hand), keys=Object.keys(m), pairs=0;
+  for(var i=0;i<keys.length;i++){ var c=m[keys[i]]; if(c===2) pairs++; else if(c!==3) return false; }
+  return pairs===1;
+}
+function gbThirteenOrphans(hand){
+  if(hand.length!==14) return false;
+  var YAO=['m1','m9','p1','p9','s1','s9','z1','z2','z3','z4','z5','z6','z7'];
+  var m=cmap(hand), kinds=0, pair=0;
+  for(var k in m){
+    if(YAO.indexOf(k)<0) return false;
+    if(m[k]===2) pair++; else if(m[k]!==1) return false;
+    kinds++;
+  }
+  return kinds===13 && pair===1;
+}
+function gbNineGates(hand){
+  if(hand.length!==14) return false;
+  var s0=su(hand[0]);
+  if(s0!=='m'&&s0!=='p'&&s0!=='s') return false;
+  for(var i=0;i<14;i++){ if(su(hand[i])!==s0||isHonor(hand[i])) return false; }
+  var base={'1':3,'2':1,'3':1,'4':1,'5':1,'6':1,'7':1,'8':1,'9':3};
+  var m=cmap(hand), extra=0;
+  for(var k in m){
+    var n=k.slice(1);
+    if(!base[n]) return false;
+    if(m[k]<base[n]) return false;
+    extra+=m[k]-base[n];
+  }
+  return extra===1;
+}
 function gbFan(hand, melds, flowers, selfDraw, selfMo, gangKai, haiDi){
-  var all=hand.slice();
-  var chiHas=false, pengCount=0, gangCount=0;
+  var all=hand.slice(), chiHas=false, gangCount=0;
   melds.forEach(function(g){
     if(g.type==='chi') chiHas=true;
-    else if(g.type==='peng') pengCount++;
     else if(g.type==='gang') gangCount++;
     g.tiles.forEach(function(t){ all.push(t); });
   });
-  var suits={};
-  all.forEach(function(t){ if(!isFlower(t)) suits[su(t)]=1; });
-  var suitCnt=Object.keys(suits).length;
   var menzen = melds.length===0;
-  var fan=0, list=[];
-
-  // 清一色 24 番
-  if(suitCnt===1){ fan+=24; list.push('清一色'); }
-  // 七对 24 番
   var is7p = menzen && hand.length===14 && isSevenPairs(hand);
+  var cnt=cmap(all), suitSet={}, honorCnt=0, plain=[];
+  all.forEach(function(t){
+    if(isFlower(t)) return;
+    plain.push(t);
+    if(isHonor(t)) honorCnt++; else suitSet[su(t)]=1;
+  });
+  var suitCnt=Object.keys(suitSet).length;
+  var honorTypes=Object.keys(cnt).filter(isHonor);
+  var arrowKe=['z5','z6','z7'].filter(function(t){ return (cnt[t]||0)>=3; });
+  var windKe=['z1','z2','z3','z4'].filter(function(t){ return (cnt[t]||0)>=3; });
+  var arrowPair=['z5','z6','z7'].filter(function(t){ return (cnt[t]||0)===2; });
+  var windPair=['z1','z2','z3','z4'].filter(function(t){ return (cnt[t]||0)===2; });
+  var allHonor = plain.length>0 && honorCnt===plain.length;
+  var yaoAll = plain.length>0 && plain.every(function(t){ return isHonor(t)||num(t)===1||num(t)===9; });
+  var noHonorYao = plain.length>0 && plain.every(function(t){ return !isHonor(t)&&(num(t)===1||num(t)===9); });
+  var greenSet={'s2':1,'s3':1,'s4':1,'s6':1,'s8':1,'z6':1};
+  var greenAll = plain.length>0 && plain.every(function(t){ return greenSet[t]; });
+  var fan=0, list=[];
+  var skipPeng=false, skipQDY=false, skipYaoKe=false, skipArrowKe=false, skipColor=false;
+
+  // 十三幺 / 九莲宝灯（88 番，自成体系）
+  if(menzen && gbThirteenOrphans(hand)){ return {fan:88, list:['十三幺'], canHu:true}; }
+  if(menzen && gbNineGates(hand)){ return {fan:88, list:['九莲宝灯'], canHu:true}; }
+
+  // 风牌
+  if(windKe.length===4){ fan+=88; list.push('大四喜'); skipYaoKe=true; }
+  else if(windKe.length===3 && windPair.length>0){ fan+=64; list.push('小四喜'); skipYaoKe=true; }
+  else if(windKe.length===3){ fan+=12; list.push('三风刻'); }
+
+  // 三元牌
+  if(arrowKe.length===3){ fan+=88; list.push('大三元'); skipArrowKe=true; }
+  else if(arrowKe.length===2 && arrowPair.length>0){ fan+=64; list.push('小三元'); skipArrowKe=true; }
+
+  // 字一色 / 清幺九 / 混幺九
+  if(allHonor){
+    fan+=64; list.push('字一色');
+    skipPeng=true; skipQDY=true; skipYaoKe=true; skipArrowKe=true; skipColor=true;
+  } else if(noHonorYao){
+    fan+=64; list.push('清幺九');
+    skipPeng=true; skipQDY=true; skipYaoKe=true; skipColor=true;
+  } else if(yaoAll && honorCnt>0){
+    fan+=32; list.push('混幺九');
+    skipPeng=true; skipQDY=true; skipYaoKe=true; skipColor=true;
+  }
+
+  // 绿一色
+  if(greenAll && !allHonor){ fan+=88; list.push('绿一色'); }
+
+  // 花色
+  if(!skipColor){
+    if(suitCnt===1 && honorCnt===0){ fan+=24; list.push('清一色'); }
+    else if(suitCnt===1 && honorCnt>0){ fan+=6; list.push('混一色'); }
+    else if(suitCnt>1 && honorCnt===0){ fan+=1; list.push('无字'); }
+    else if(suitCnt>1 && honorCnt>0){ fan+=1; list.push('缺一门'); }
+  }
+
+  // 七对
   if(is7p){ fan+=24; list.push('七对'); }
-  // 混一色 6 番
-  if(suitCnt===2 && !is7p){ fan+=6; list.push('混一色'); }
-  // 碰碰胡 6 番（全刻子，无顺子）
-  if(!chiHas && melds.length>0 && !is7p){ fan+=6; list.push('碰碰胡'); }
-  // 全带幺 4 番（所有面子含幺九）
-  if(!is7p){ fan+=gbQuanDaiYao(hand,melds)*4; if(gbQuanDaiYao(hand,melds)) list.push('全带幺'); }
-  // 断幺 2 番
-  var tanyao = gbTanyao(all);
-  if(tanyao){ fan+=2; list.push('断幺'); }
-  // 门前清 2 番
+
+  // 碰碰胡（无吃牌且手牌全是刻子+一雀头）
+  if(!skipPeng && !is7p && !chiHas && gbAllTriplets(hand)){ fan+=6; list.push('碰碰胡'); }
+
+  // 全带幺
+  if(!skipQDY && !is7p && gbQuanDaiYao(hand,melds)){ fan+=4; list.push('全带幺'); }
+
+  // 断幺
+  if(gbTanyao(plain)){ fan+=2; list.push('断幺'); }
+
+  // 箭刻
+  if(!skipArrowKe && arrowKe.length){ fan+=arrowKe.length*2; list.push('箭刻x'+arrowKe.length); }
+
+  // 幺九刻（含风刻）
+  if(!skipYaoKe){
+    var yk=0;
+    honorTypes.forEach(function(t){ if(cnt[t]>=3 && ['z5','z6','z7'].indexOf(t)<0) yk++; });
+    ['m1','m9','p1','p9','s1','s9'].forEach(function(t){ if((cnt[t]||0)>=3) yk++; });
+    if(yk){ fan+=yk; list.push('幺九刻x'+yk); }
+  }
+
+  // 门清 / 自摸
   if(menzen && !is7p){ fan+=2; list.push('门前清'); }
-  // 平胡 2 番（全顺子）
-  if(menzen && !chiHas && !is7p && !gbHasKezi(hand)){ fan+=2; list.push('平胡'); }
-  // 不求人 4 番（门清自摸）
-  if(menzen && selfDraw && selfMo){ fan+=4; list.push('不求人'); }
-  // 自摸 1 番
-  if(selfDraw){ fan+=1; list.push('自摸'); }
-  // 杠上开花 8 番
+  if(menzen && selfDraw){ fan+=4; list.push('不求人'); }
+  else if(selfDraw){ fan+=1; list.push('自摸'); }
+
+  // 全求人（四副露 + 单钓手牌）
+  if(melds.length===4 && hand.length===1 && !selfDraw){ fan+=6; list.push('全求人'); }
+
   if(gangKai){ fan+=8; list.push('杠上开花'); }
-  // 海底捞月 8 番
   if(haiDi){ fan+=8; list.push('海底捞月'); }
-  // 花牌：每张 1 番，集齐同季/同花可加（简化为每张1番）
+
+  // 杠
+  if(gangCount>=4){ fan+=88; list.push('四杠'); }
+  else if(gangCount===3){ fan+=32; list.push('三杠'); }
+  else if(gangCount===2){ fan+=6; list.push('双杠'); }
+  else if(gangCount===1){ fan+=1; list.push('杠'); }
+
+  // 花牌
   if(flowers.length){ fan+=flowers.length; list.push('花x'+flowers.length); }
-  // 杠：每杠 1 番
-  if(gangCount){ fan+=gangCount; list.push('杠x'+gangCount); }
 
   return {fan:fan, list:list, canHu: fan>=GB_MIN_FAN};
 }
 function gbTanyao(all){
-  for(var i=0;i<all.length;i++){ var n=num(all[i]); if(n===1||n===9) return false; }
+  for(var i=0;i<all.length;i++){ if(isHonor(all[i])) return false; var n=num(all[i]); if(n===1||n===9) return false; }
   return true;
 }
 function gbHasKezi(hand){
-  var m=cmap(hand);
-  var keys=Object.keys(m);
+  var m=cmap(hand), keys=Object.keys(m);
   for(var i=0;i<keys.length;i++){ if(m[keys[i]]>=3) return true; }
   return false;
 }
-// 全带幺：所有面子都含 1 或 9（简化：手牌+副露里 1/9 数量 >= 面子数）
+// 全带幺：每副面子都含幺九或字牌（简化：幺九字牌总数 >= 5）
 function gbQuanDaiYao(hand, melds){
   var all=hand.slice();
   melds.forEach(function(g){ g.tiles.forEach(function(t){ all.push(t); }); });
   var yao=0;
-  all.forEach(function(t){ var n=num(t); if(n===1||n===9) yao++; });
-  return yao>=5; // 至少 5 张幺九
+  all.forEach(function(t){ if(isHonor(t)){ yao++; return; } var n=num(t); if(n===1||n===9) yao++; });
+  return yao>=5;
 }
 
 // ---------- AI ----------
-function contribution(hand,t){
-  var s=0,c=count(hand,t);
+function contribution(hand,t){ if(isHonor(t)){ return count(hand,t)>=2?2.5:0; } var s=0,c=count(hand,t);
   if(c>=2) s+=3;
   var n=num(t);
   if(n>=2&&count(hand,prev(t))) s+=1.2;
@@ -367,7 +467,7 @@ function aiRespond(others){
 function seatName(i){ return NET.mode==='solo' ? ['我 · 南','东家','北家','西家'][i] : SEAT_NAMES[i]; }
 function newGame(){
   var deck=[];
-  TILES.forEach(function(t){ for(var k=0;k<4;k++) deck.push(t); });
+  ALL_TILES.forEach(function(t){ for(var k=0;k<4;k++) deck.push(t); });
   FLOWERS.forEach(function(t){ deck.push(t); });
   deck=shuffle(deck);
   S={players:[],wall:deck,wallIdx:0,rivers:[[],[],[],[]],exposed:[[],[],[],[]],
@@ -429,7 +529,7 @@ function afterDiscard(discarder, tile){
     var canGang=count(p.hand,tile)===3;
     var canPeng=count(p.hand,tile)===2;
     var canChi=false;
-    if((discarder.i+1)%4===pi){
+    if(!isHonor(tile) && (discarder.i+1)%4===pi){
       var n=num(tile);
       if(n>=3&&count(p.hand,su(tile)+(n-1))&&count(p.hand,su(tile)+(n-2))) canChi=true;
       if(n>=2&&n<=8&&count(p.hand,su(tile)+(n-1))&&count(p.hand,su(tile)+(n+1))) canChi=true;

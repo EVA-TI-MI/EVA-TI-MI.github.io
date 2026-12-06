@@ -1,0 +1,3710 @@
+// ==================== Data ====================
+const CATEGORIES = [
+  { id: 'xuanhuan', name: '玄幻', icon: '⚔️' },
+  { id: 'xianxia', name: '仙侠', icon: '🗡️' },
+  { id: 'dushi', name: '都市', icon: '🏙️' },
+  { id: 'lishi', name: '历史', icon: '📜' },
+  { id: 'kehuan', name: '科幻', icon: '🚀' },
+  { id: 'xuanyi', name: '悬疑', icon: '🔍' },
+  { id: 'youxi', name: '游戏', icon: '🎮' },
+  { id: 'jingji', name: '竞技', icon: '⚽' },
+  { id: 'gudian', name: '古典', icon: '📖' },
+  { id: 'mingzhu', name: '名著', icon: '🏛️' },
+];
+
+let BOOKS_DATA = [
+  { id: 1, title: '山海浮沉录', author: '墨渊客', category: 'xuanhuan', tags: ['玄幻','热血','升级流','争霸'], status: '连载', words: 328, chapters: 1280, rating: 9.2, hot: 2856000,
+    desc: '大荒三千界，山海皆可平。少年林渊出身微末，偶得太古残卷，踏上修仙之路。从边陲小镇走出，踏遍九州四海，战天骄，灭魔教，一步步踏上武道巅峰。这是一个小人物在大时代中浮沉的故事，有热血，有悲情，有兄弟情义，也有儿女情长。且看林渊如何在这波澜壮阔的山海世界中，书写属于自己的传奇。',
+    gradient: ['#8B0000','#DC143C','#FF6347'] },
+  { id: 2, title: '剑起星河', author: '剑无尘', category: 'xianxia', tags: ['仙侠','修真','剑修','热血'], status: '连载', words: 412, chapters: 1650, rating: 9.5, hot: 3520000,
+    desc: '一剑破万法，星河任我行。少年苏慕白自幼体弱，却心怀剑仙梦。偶得上古剑修传承，以凡躯入剑道，从此踏上一条与众不同的修仙路。别人炼丹炼器画符箓，他只修一剑。别人结丹元婴化神劫，他以剑证道。九重天阙上，是谁在执棋？九幽黄泉下，是谁在低吟？且看苏慕白一剑劈开仙魔路，直上九霄揽星河。',
+    gradient: ['#191970','#4169E1','#87CEEB'] },
+  { id: 3, title: '重生之都市枭雄', author: '夜行者', category: 'dushi', tags: ['都市','重生','商战','爽文'], status: '连载', words: 256, chapters: 980, rating: 8.8, hot: 1980000,
+    desc: '上一世，他是被踩在泥里的失败者，家破人亡，妻离子散。一场意外，让陈峰重生回到了二十岁那年。这一次，他带着前世三十年的记忆，步步为营，从一个普通大学生开始，在商海中翻云覆雨，在都市中纵横捭阖。前世欠我的，我要加倍讨回来；前世失去的，我要亲手夺回来。且看重生少年如何在繁华都市中，成就一代枭雄。',
+    gradient: ['#2F4F4F','#5F9EA0','#B0C4DE'] },
+  { id: 4, title: '大明：我，朱允炆，绝不退位', author: '青史客', category: 'lishi', tags: ['历史','明朝','穿越','权谋'], status: '连载', words: 186, chapters: 720, rating: 9.0, hot: 2120000,
+    desc: '一觉醒来，朱允文发现自己成了大明建文帝朱允炆。靖难之役就在眼前，燕王朱棣虎视眈眈，朝中大臣各怀鬼胎。是坐等被废，还是主动出击？朱允炆给出了答案——朕，绝不退位！开海禁、兴工商、设内阁、强军备，以现代人的智慧和知识，重塑大明辉煌。北击蒙古，南下西洋，东收倭国，西通西域。且看穿越者如何改变历史，让大明成为真正的日不落帝国。',
+    gradient: ['#8B4513','#CD853F','#DEB887'] },
+  { id: 5, title: '星舰纪元', author: '星海', category: 'kehuan', tags: ['科幻','星际','机甲','战争'], status: '连载', words: 356, chapters: 1420, rating: 9.1, hot: 2680000,
+    desc: '公元3025年，人类已经走出银河系，踏入浩瀚星海。然而，外星文明的入侵打破了人类的平静。林远，一名普通的星舰学院学生，在一次演习中意外觉醒了远古文明的传承。从一艘破旧的训练舰开始，他在星海中不断成长，组建自己的舰队，对抗外星侵略者，探索宇宙的终极奥秘。这是属于人类的星舰纪元，也是属于林远的传奇纪元。',
+    gradient: ['#000033','#000080','#483D8B'] },
+  { id: 6, title: '心理罪档案', author: '暗夜', category: 'xuanyi', tags: ['悬疑','推理','犯罪','心理'], status: '完结', words: 148, chapters: 560, rating: 9.3, hot: 1560000,
+    desc: '每一个犯罪现场，都是凶手留下的谜题。每一个罪犯的心理，都是一座迷宫。方木，一名年轻的犯罪心理学专家，拥有着超乎常人的洞察力和推理能力。从校园连环杀人案开始，他接连破解了一起又一起匪夷所思的案件。然而，随着案件的深入，他发现这些案件背后似乎隐藏着一个更大的阴谋。当真相浮出水面，他是否还能保持理智？心理的罪，才是最深的罪。',
+    gradient: ['#1C1C1C','#4A4A4A','#696969'] },
+  { id: 7, title: '全职法神', author: '魔法写手', category: 'youxi', tags: ['游戏','网游','法师','升级'], status: '完结', words: 498, chapters: 2100, rating: 9.4, hot: 3120000,
+    desc: '当虚拟游戏与现实世界的界限逐渐模糊，当游戏中的力量可以带到现实，世界会变成什么样子？林秋，一个普通的大学生，意外进入了划时代的虚拟游戏《神谕》。他没有选择战士、刺客等热门职业，而是选择了最冷门的全属性法师。别人专修一系，他全系兼修。别人苦练等级，他研究技能组合。当别人还在为一件黄金装备争斗时，他已经手持史诗法杖，站在世界之巅。全职法神，名不虚传。',
+    gradient: ['#4B0082','#8A2BE2','#DDA0DD'] },
+  { id: 8, title: '篮坛教父', author: '篮球之梦', category: 'jingji', tags: ['竞技','篮球','教练','热血'], status: '连载', words: 278, chapters: 1080, rating: 8.7, hot: 1340000,
+    desc: '他曾是NBA最年轻的助理教练，却因为一场意外回到了十年前，成为了CBA一支垫底球队的主教练。带着十年的先进理念和战术知识，秦峰开始了自己的篮坛教父之路。从垫底球队到CBA总冠军，从CBA到NBA，他带领一支又一支球队创造奇迹。他培养出了一个又一个篮球明星。他是战术大师，是心理导师，是球员们最信任的人。他就是秦峰，篮坛教父。',
+    gradient: ['#FF4500','#FF6347','#FFA07A'] },
+  { id: 9, title: '万古第一帝', author: '天帝', category: 'xuanhuan', tags: ['玄幻','无敌流','帝皇','争霸'], status: '连载', words: 520, chapters: 2080, rating: 9.6, hot: 4280000,
+    desc: '万古岁月，多少天骄化尘土。纪元更迭，几人称帝几人称王？叶晨，自地球穿越而来，携太古天帝传承，降临在一个万族林立的玄幻世界。从一个小王朝的皇子开始，他南征北战，东讨西伐，打下一片大大的疆土。人族、妖族、魔族、神族……万族争锋，谁主沉浮？叶晨说：朕为天帝，当镇压一切敌！万古诸天，唯朕独尊！',
+    gradient: ['#800000','#B22222','#CD5C5C'] },
+  { id: 10, title: '修真聊天群', author: '白驼山', category: 'xianxia', tags: ['仙侠','搞笑','修真','轻松'], status: '完结', words: 386, chapters: 1560, rating: 9.0, hot: 2340000,
+    desc: '宋书航，一个普通的大学生，某天被莫名其妙地拉进了一个名叫"九洲一号群"的聊天群。群里的人个个说话又好听，还自称什么真君、真人、散修、仙子。一开始他以为只是一群中二病，直到有一天，他亲眼看到群友御剑飞行……等等，你们真的是修真者？！等等，为什么我一个普通人被拉进了修真者的聊天群？！等等，我好像也能修炼？！这是一个轻松搞笑的修真故事，且看宋书航如何在修真聊天群的"帮助"下，踏上修仙之路。',
+    gradient: ['#2E8B57','#3CB371','#90EE90'] },
+  { id: 11, title: '超级赘婿', author: '会走路的腿', category: 'dushi', tags: ['都市','赘婿','打脸','爽文'], status: '连载', words: 298, chapters: 1180, rating: 8.5, hot: 1780000,
+    desc: '三年前，他是人人唾骂的上门女婿，是丈母娘眼中的废物，是妻子眼中的陌生人。三年后，他归来，身份已然天差地别。他是隐世家族的唯一继承人，是万亿财富的掌控者，是让世界都为之颤抖的存在。那些曾经看不起他的人，都将匍匐在他脚下。那些曾经伤害过他的人，都将付出代价。"老婆，这一次，换我来守护你。"——超级赘婿，王者归来。',
+    gradient: ['#2C3E50','#34495E','#5D6D7E'] },
+  { id: 12, title: '唐砖', author: '孑与2', category: 'lishi', tags: ['历史','唐朝','穿越','种田'], status: '完结', words: 332, chapters: 1320, rating: 9.2, hot: 2560000,
+    desc: '现代农科学子云烨，意外穿越到了大唐贞观年间。没有金手指，没有系统，只有一脑子的现代农业知识和手工制作技能。怎么办？当然是靠自己的双手，在大唐活出个人样来！种土豆、制精盐、造水泥、修水库……他用自己的知识，一点点改变着这个时代。从一个农家小子，到国之栋梁。他不参与党争，不谋权篡位，只想让身边的人过得好一点。可历史的洪流，又岂能独善其身？一砖一瓦，皆是大唐。',
+    gradient: ['#B8860B','#DAA520','#F0E68C'] },
+];
+
+// 合并爬虫下载的真实小说数据（novels_data.js 由 build_data.py 生成）
+try {
+  if (typeof window.NOVELS_DATA !== 'undefined' && Array.isArray(window.NOVELS_DATA) && window.NOVELS_DATA.length > 0) {
+    // 校验数据完整性，过滤掉缺少必要字段的条目
+    var validData = window.NOVELS_DATA.filter(function(b) {
+      return b && b.id != null && b.title && b.author && Array.isArray(b.realContent);
+    });
+    if (validData.length > 0) {
+      // 真实小说排在前面，ID 从 100 开始避免与内置数据冲突
+      BOOKS_DATA = validData.concat(BOOKS_DATA);
+      console.log('[墨渊阁] 已加载 ' + validData.length + ' 本爬取小说');
+    }
+  }
+} catch(e) {
+  console.warn('[墨渊阁] novels_data.js 加载异常，使用内置数据:', e);
+}
+
+// 风姿物语系列：元数据（章节标题）先行，正文脚本按需注入
+try {
+  if (typeof window.FENGZI_BOOKS !== 'undefined' && Array.isArray(window.FENGZI_BOOKS) && window.FENGZI_BOOKS.length > 0) {
+    var validFengzi = window.FENGZI_BOOKS.filter(function(b) {
+      return b && b.id != null && b.title && b.author && Array.isArray(b.realContent) && b.lazyFile;
+    });
+    if (validFengzi.length > 0) {
+      BOOKS_DATA = validFengzi.concat(BOOKS_DATA);
+      console.log('[墨渊阁] 已挂载风姿物语系列 ' + validFengzi.length + ' 部（正文按需加载）');
+    }
+  }
+} catch(e) {
+  console.warn('[墨渊阁] fengzi_index.js 加载异常:', e);
+}
+
+// 包装 openReader：打开带 lazyFile 的书籍时，先注入对应正文脚本再进入阅读器
+// 正文脚本（novels_content_<id>.js / 风姿分卷）只在真正阅读时才加载，书阁首屏不再背 2MB 数据
+window.FENGZI_LOADING = window.FENGZI_LOADING || {};
+(function() {
+  var _origOpenReader = window.openReader;
+  window.openReader = function(bookId, chapter) {
+    var book = (typeof getBookById === 'function') ? getBookById(bookId) : null;
+    if (book && book.lazyFile && !book._lazyLoaded && !window.FENGZI_LOADING[bookId]) {
+      window.FENGZI_LOADING[bookId] = true;
+      var s = document.createElement('script');
+      s.src = book.lazyFile;
+      s.onload = function() {
+        window.FENGZI_LOADING[bookId] = false;
+        book._lazyLoaded = true;
+        var payload = (window.NOVELS_PAYLOAD && window.NOVELS_PAYLOAD[bookId])
+          || (window.FENGZI_PAYLOAD && window.FENGZI_PAYLOAD[bookId]);
+        if (payload) {
+          book.realContent = payload;
+        }
+        _origOpenReader(bookId, chapter);
+      };
+      s.onerror = function() {
+        window.FENGZI_LOADING[bookId] = false;
+        console.warn('[墨渊阁] 正文加载失败:', book.lazyFile);
+        _origOpenReader(bookId, chapter);
+      };
+      document.head.appendChild(s);
+      return;
+    }
+    return _origOpenReader(bookId, chapter);
+  };
+})();
+
+// 爬虫下载的小说自动加入书架和喜欢
+autoLikeCrawlerBooks();
+
+// Precompute chapter counts per book and generate chapter titles
+function generateChapterTitle(bookId, chapterNum) {
+  // 优先使用爬虫下载的真实章节标题
+  const book = getBookById(bookId);
+  if (book && book.realContent && book.realContent[chapterNum - 1]) {
+    return book.realContent[chapterNum - 1].title;
+  }
+  // 正文尚未按需加载时，用索引里的真实章节标题，避免目录显示生成的占位标题
+  if (book && book.chapterTitles && book.chapterTitles[chapterNum - 1]) {
+    return book.chapterTitles[chapterNum - 1];
+  }
+  const titles = [
+    '楔子', '第一章 初入江湖', '第二章 意外之喜', '第三章 暗流涌动', '第四章 风云际会',
+    '第五章 初露锋芒', '第六章 狭路相逢', '第七章 秘境开启', '第八章 机缘巧合', '第九章 实力大增',
+    '第十章 暗流涌动', '第十一章 世家子弟', '第十二章 正面冲突', '第十三章 一战成名',
+    '第十四章 声名鹊起', '第十五章 阴谋诡计', '第十六章 化险为夷', '第十七章 新的征程',
+    '第十八章 深山奇遇', '第十九章 上古传承', '第二十章 功法大成', '第二十一章 出山',
+    '第二十二章 路见不平', '第二十三章 拔刀相助', '第二十四章 结识英豪', '第二十五章 酒楼议事',
+    '第二十六章 神秘组织', '第二十七章 暗夜追踪', '第二十八章 深入虎穴', '第二十九章 机关重重',
+    '第三十章 绝处逢生',
+  ];
+  if (chapterNum < titles.length) return titles[chapterNum];
+  const suffixes = [
+    '章 风云变幻','章 暗流汹涌','章 雷霆万钧','章 步步惊心','章 柳暗花明',
+    '章 峰回路转','章 惊涛骇浪','章 力挽狂澜','章 绝世一战','章 王者归来',
+    '章 天地变色','章 神魔共舞','章 大道初成','章 问鼎巅峰','章 终极一战',
+  ];
+  const i = (chapterNum + bookId * 7) % suffixes.length;
+  const numStr = formatChapterNum(chapterNum);
+  return '第' + numStr + suffixes[i];
+}
+
+function formatChapterNum(n) {
+  const cnNums = ['零','一','二','三','四','五','六','七','八','九'];
+  const units = ['','十','百','千'];
+  if (n < 10) return cnNums[n];
+  if (n < 20) return '十' + (n % 10 === 0 ? '' : cnNums[n % 10]);
+  if (n < 100) {
+    const t = Math.floor(n / 10);
+    const o = n % 10;
+    return cnNums[t] + '十' + (o === 0 ? '' : cnNums[o]);
+  }
+  if (n < 1000) {
+    const h = Math.floor(n / 100);
+    const t = Math.floor((n % 100) / 10);
+    const o = n % 10;
+    let r = cnNums[h] + '百';
+    if (t === 0 && o === 0) return r;
+    if (t === 0) return r + '零' + cnNums[o];
+    r += cnNums[t] + '十';
+    if (o !== 0) r += cnNums[o];
+    return r;
+  }
+  return n + '';
+}
+
+// Generate chapter content
+function generateChapterContent(bookId, chapterNum) {
+  // 优先使用爬虫下载的真实章节内容
+  const book = getBookById(bookId);
+  if (book && book.realContent && book.realContent[chapterNum - 1]) {
+    const real = book.realContent[chapterNum - 1];
+    if (real.paragraphs && real.paragraphs.length > 0) {
+      return real.paragraphs;
+    }
+  }
+  const paragraphs = [];
+  const seed = bookId * 10000 + chapterNum;
+  const openings = [
+    '夜幕低垂，月华如水。',
+    '时间流逝，转眼间便是数日过去。',
+    '翌日清晨，天刚蒙蒙亮。',
+    '风起云涌，天地变色。',
+    '三日后，一座宏伟的大殿之内。',
+    '夜色如墨，万籁俱寂。',
+    '正午时分，骄阳似火。',
+    '春去秋来，寒来暑往。',
+    '这一日，天空格外晴朗。',
+    '夜半三更，月黑风高。',
+  ];
+  const contents = [
+    '主角缓步走在长廊之上，心中思绪万千。此番变故来得太过突然，让他有些措手不及。但他知道，越是这个时候，就越是要冷静。只有保持清醒的头脑，才能在这纷乱的局面中找到一线生机。',
+    '大殿之中，众人各怀心思。有人忧心忡忡，有人暗自窃喜，有人面无表情，有人眼中闪过一丝不屑。这便是江湖，这便是人心。你永远不知道别人笑脸之下，藏着的是一把刀，还是一颗糖。',
+    '他深吸一口气，压下心中的波澜。事已至此，多想无益。当务之急，是提升自己的实力。在这个世界，实力才是硬道理。没有实力，一切都是空谈。有了实力，才能保护自己想要保护的人，才能做到自己想做的事。',
+    '远处山峰之上，一道身影负手而立。山风吹起他的衣袍，猎猎作响。他的目光穿越了重重云雾，落在了远方的某个方向。良久，他轻轻叹息一声，似是感慨，又似是无奈。岁月悠悠，沧海桑田，这世间又有几人能够看透？',
+    '战鼓擂响，杀声震天。两军对垒，旌旗猎猎。这是一场决定命运的战争，胜者王侯败者寇。没有人愿意成为失败者，但战争终归要有胜负。在这乱世之中，每个人都在用自己的方式挣扎着、生存着、奋斗着。',
+    '密室之中，光芒大放。一股强大的气息从主角身上散发出来，越来越强，越来越盛。他的体内，仿佛有什么东西正在觉醒、正在蜕变。这是一次质的飞跃，一次脱胎换骨的变化。当光芒散尽之时，他缓缓睁开了双眼，眼中闪过一丝精光。',
+    '酒楼之上，人声鼎沸。三教九流，各色人等齐聚于此。有人高谈阔论，有人低声细语，有人推杯换盏，有人独酌自饮。这里是消息最灵通的地方，也是是非最多的地方。往往一个不起眼的小人物，却可能掌握着惊天的秘密。',
+    '群山连绵，万壑争流。在这片古老的山脉中，隐藏着无数的秘密和机缘。自古以来，不知有多少人来此探险寻宝，又不知有多少人葬身于此。危险与机遇并存，这是这片大山永恒的主题。而今天，又有一群年轻的身影，踏入了这片神秘的土地。',
+  ];
+  const endings = [
+    '想到这里，他的眼神变得坚定起来。无论前方有多少艰难险阻，他都要走下去。因为他知道，这条路的尽头，有他想要的答案。',
+    '夜色渐深，故事还在继续。谁也不知道明天会发生什么，但每个人都在期待着。期待着新的一天，期待着新的故事，期待着新的奇迹。',
+    '这一切，才刚刚开始。',
+    '而就在这时，远处突然传来了一声巨响。众人脸色骤变，纷纷循声望去。只见远方的天空中，一道耀眼的光芒冲天而起……',
+    '风吹过，带来了远方的消息。新的篇章，即将开启。',
+    '他站起身来，望向窗外。天边泛起了鱼肚白，新的一天，又要开始了。',
+  ];
+
+  const numParagraphs = 5 + (seed % 8);
+  paragraphs.push(openings[seed % openings.length]);
+  for (let i = 0; i < numParagraphs; i++) {
+    paragraphs.push(contents[(seed + i * 3) % contents.length]);
+  }
+  paragraphs.push(endings[seed % endings.length]);
+
+  return paragraphs;
+}
+
+// ==================== State ====================
+let currentPage = 'home';
+let currentCategory = 'xuanhuan';
+let currentBookId = null;
+let currentChapterNum = 1;
+let showAllChapters = false;
+let descExpanded = false;
+let searchQuery = '';
+let currentTag = ''; // 标签结果页当前标签
+let readerTheme = 'light';
+let readerFontSize = 18;
+let readerFontFamily = 'serif'; // 'sans' | 'serif' | 'kai'
+let readerToolsVisible = true;
+let showChapterModal = false;
+// === 增强阅读偏好（排版/亮度/自动滚动/到底续读） ===
+const RPREF_KEY = 'biquge_reader_pref';
+function loadRpref() {
+  const def = { lineHeight: 2.0, paraGap: 1.0, maxWidth: 720, brightness: 1,
+                autoSpeed: 1, autoNext: false };
+  try { return Object.assign(def, JSON.parse(localStorage.getItem(RPREF_KEY) || '{}')); }
+  catch (e) { return def; }
+}
+let rpref = loadRpref();
+function saveRpref() { try { localStorage.setItem(RPREF_KEY, JSON.stringify(rpref)); } catch (e) {} }
+let chapterTab = 'list';        // 目录弹窗：list 目录 / mark 书签
+let chapterFilter = '';        // 目录过滤关键字
+let findQuery = '';            // 本章查找关键字
+let autoScrolling = false;     // 自动滚屏开关
+let readSeconds = parseInt(localStorage.getItem('biquge_read_seconds') || '0', 10) || 0;
+let _readTimer = null, _scrollSaveTimer = null, _autoRAF = null, _autoLast = 0, _autoNextGuard = false;
+let theme = localStorage.getItem('biquge_theme') || 'light';
+let shelfTab = 'all'; // 'all' | 'favorites' | 'likes'
+
+// ==================== Storage ====================
+function getShelf() {
+  try {
+    return JSON.parse(localStorage.getItem('biquge_shelf') || '[]');
+  } catch (e) { return []; }
+}
+function saveShelf(shelf) {
+  try {
+    localStorage.setItem('biquge_shelf', JSON.stringify(shelf));
+  } catch (e) {
+    showToast('保存失败：存储空间不足');
+  }
+}
+function isInShelf(bookId) {
+  return getShelf().some(b => b.id === bookId);
+}
+function addToShelf(bookId) {
+  const shelf = getShelf();
+  const book = BOOKS_DATA.find(b => b.id === bookId);
+  if (!book) return false;
+  if (shelf.some(b => b.id === bookId)) return false;
+  shelf.unshift({ id: bookId, lastChapter: 1, lastTime: Date.now() });
+  saveShelf(shelf);
+  return true;
+}
+function removeFromShelf(bookId) {
+  const shelf = getShelf().filter(b => b.id !== bookId);
+  saveShelf(shelf);
+}
+// 进度结构：{ c:章节号, s:章内滚动比例 0~1 }；兼容旧版纯数字
+function getProgressObj(bookId) {
+  try {
+    const map = JSON.parse(localStorage.getItem('biquge_progress') || '{}');
+    const v = map[bookId];
+    if (typeof v === 'number') return { c: v, s: 0 };
+    if (v && typeof v === 'object') return { c: v.c || 1, s: v.s || 0 };
+  } catch (e) {}
+  return { c: 1, s: 0 };
+}
+function getReadProgress(bookId) {
+  return getProgressObj(bookId).c;
+}
+function _writeProgress(bookId, ch, ratio) {
+  const map = JSON.parse(localStorage.getItem('biquge_progress') || '{}');
+  map[bookId] = { c: ch, s: ratio || 0 };
+  localStorage.setItem('biquge_progress', JSON.stringify(map));
+}
+function saveReadProgress(bookId, chapterNum, ratio) {
+  const r = (typeof ratio === 'number') ? ratio : (getProgressObj(bookId).s || 0);
+  try { _writeProgress(bookId, chapterNum, r); } catch (e) {}
+  try {
+    const shelf = getShelf();
+    const idx = shelf.findIndex(b => b.id === bookId);
+    if (idx >= 0) {
+      shelf[idx].lastChapter = chapterNum;
+      shelf[idx].lastTime = Date.now();
+      saveShelf(shelf);
+    }
+  } catch (e) {}
+}
+// 仅更新章内滚动比例（节流调用）
+function saveScrollRatio(bookId, ch, ratio) {
+  try {
+    const map = JSON.parse(localStorage.getItem('biquge_progress') || '{}');
+    map[bookId] = { c: ch, s: ratio };
+    localStorage.setItem('biquge_progress', JSON.stringify(map));
+  } catch (e) {}
+}
+
+// ==================== Favorites & Likes ====================
+function getFavorites() {
+  try { return JSON.parse(localStorage.getItem('biquge_favorites') || '[]'); }
+  catch (e) { return []; }
+}
+function saveFavorites(ids) {
+  localStorage.setItem('biquge_favorites', JSON.stringify(ids));
+}
+function isFavorite(bookId) {
+  return getFavorites().includes(bookId);
+}
+function toggleFavorite(bookId) {
+  let favs = getFavorites();
+  if (favs.includes(bookId)) {
+    favs = favs.filter(id => id !== bookId);
+    saveFavorites(favs);
+    return false;
+  }
+  favs.push(bookId);
+  saveFavorites(favs);
+  if (!isInShelf(bookId)) addToShelf(bookId);
+  return true;
+}
+
+function getLikes() {
+  try { return JSON.parse(localStorage.getItem('biquge_likes') || '[]'); }
+  catch (e) { return []; }
+}
+function saveLikes(ids) {
+  localStorage.setItem('biquge_likes', JSON.stringify(ids));
+}
+function isLiked(bookId) {
+  return getLikes().includes(bookId);
+}
+function toggleLike(bookId) {
+  let likes = getLikes();
+  if (likes.includes(bookId)) {
+    likes = likes.filter(id => id !== bookId);
+    saveLikes(likes);
+    return false;
+  }
+  likes.push(bookId);
+  saveLikes(likes);
+  if (!isInShelf(bookId)) addToShelf(bookId);
+  return true;
+}
+
+// 自动将爬虫小说加入书架和喜欢（每本只自动添加一次，用户可手动取消）
+function autoLikeCrawlerBooks() {
+  try {
+    const seen = JSON.parse(localStorage.getItem('biquge_seen_crawler') || '[]');
+    const likes = getLikes();
+    const shelf = getShelf();
+    let likesChanged = false;
+    let shelfChanged = false;
+
+    BOOKS_DATA.forEach(book => {
+      if (book.source === 'crawler' && !seen.includes(book.id)) {
+        seen.push(book.id);
+        if (!likes.includes(book.id)) {
+          likes.push(book.id);
+          likesChanged = true;
+        }
+        if (!shelf.some(b => b.id === book.id)) {
+          shelf.unshift({ id: book.id, lastChapter: 1, lastTime: Date.now() });
+          shelfChanged = true;
+        }
+      }
+    });
+
+    localStorage.setItem('biquge_seen_crawler', JSON.stringify(seen));
+    if (likesChanged) saveLikes(likes);
+    if (shelfChanged) saveShelf(shelf);
+  } catch (e) {
+    console.warn('[墨渊阁] 自动收藏爬虫小说失败:', e);
+  }
+}
+
+// ==================== Theme ====================
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', theme);
+  const btn = document.getElementById('themeBtn');
+  if (btn) btn.textContent = theme === 'dark' ? '☀️' : '🌙';
+}
+function toggleTheme() {
+  theme = theme === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('biquge_theme', theme);
+  applyTheme();
+}
+
+// ==================== Toast ====================
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2000);
+}
+
+// ==================== Navigation ====================
+let navHistory = [];
+let _isNavigatingBack = false;
+
+function navigate(page, params) {
+  // 记录导航历史（回退导航和阅读页不记录，阅读页是覆盖层）
+  if (!_isNavigatingBack && currentPage !== 'reader' && page !== currentPage) {
+    navHistory.push({
+      page: currentPage,
+      bookId: currentBookId,
+      category: currentCategory,
+      query: searchQuery,
+      tag: currentTag,
+      chapter: currentChapterNum,
+      shelfTab: shelfTab,
+    });
+    if (navHistory.length > 50) navHistory.shift();
+  }
+
+  currentPage = page;
+  if (params) {
+    if (params.bookId) currentBookId = params.bookId;
+    if (params.category) currentCategory = params.category;
+    if (params.query !== undefined) searchQuery = params.query;
+    if (params.tag !== undefined) currentTag = params.tag;
+    if (params.chapter !== undefined) currentChapterNum = params.chapter;
+  }
+  if (page === 'detail') {
+    descExpanded = false;
+    showAllChapters = false;
+  }
+
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.classList.toggle('active', item.dataset.page === page ||
+      (page === 'detail' && item.dataset.page === 'home') ||
+      (page === 'search' && item.dataset.page === 'home') ||
+      (page === 'tag' && item.dataset.page === 'home') ||
+      (page === 'reader' && item.dataset.page === 'home'));
+  });
+
+  render();
+  window.scrollTo(0, 0);
+}
+
+function goBack() {
+  if (navHistory.length > 0) {
+    const prev = navHistory.pop();
+    _isNavigatingBack = true;
+    currentBookId = prev.bookId;
+    currentCategory = prev.category;
+    searchQuery = prev.query;
+    currentTag = prev.tag || '';
+    currentChapterNum = prev.chapter;
+    shelfTab = prev.shelfTab || 'all';
+    navigate(prev.page);
+    _isNavigatingBack = false;
+  } else {
+    location.href = 'index.html';
+  }
+}
+
+function handleSearchKey(e) {
+  if (e.key === 'Enter') {
+    const query = e.target.value.trim();
+    if (query) {
+      navigate('search', { query });
+    }
+  }
+}
+function toggleSearchClear(val) {
+  const btn = document.getElementById('searchClearBtn');
+  if (btn) btn.style.display = val ? 'flex' : 'none';
+}
+function clearSearch() {
+  const input = document.getElementById('searchInput');
+  if (input) {
+    input.value = '';
+    input.focus();
+    toggleSearchClear('');
+  }
+  if (currentPage === 'search') navigate('home');
+}
+
+// ==================== Helpers ====================
+function escapeHtml(text) {
+  if (!text) return '';
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+function getBookById(id) {
+  return BOOKS_DATA.find(b => b.id === id || String(b.id) === String(id));
+}
+// 把书籍 id 渲染成可内联进 onclick 的 JS 字面量：数字原样，字符串(本地导入书 local_xxx)加单引号，避免 ReferenceError 导致点不开
+function JID(id) {
+  if (typeof id === 'number') return String(id);
+  return "'" + String(id).replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'";
+}
+function getCategoryName(id) {
+  const cat = CATEGORIES.find(c => c.id === id);
+  return cat ? cat.name : id;
+}
+function getCategoryIcon(id) {
+  const cat = CATEGORIES.find(c => c.id === id);
+  return cat ? cat.icon : '📖';
+}
+function gradientStyle(colors) {
+  return `linear-gradient(135deg, ${colors[0]} 0%, ${colors[1]} 50%, ${colors[2]} 100%)`;
+}
+function formatNumber(n) {
+  if (n >= 10000) return (n / 10000).toFixed(1) + '万';
+  return n.toLocaleString();
+}
+
+// ==================== Render: Book Cover ====================
+function renderBookCover(book, size) {
+  return `<div class="${size === 'small' ? 'rank-cover' : 'book-cover'}" style="background:${gradientStyle(book.gradient)};">
+    <span>${book.title}</span>
+    <small>${book.author}</small>
+  </div>`;
+}
+
+function renderBookCard(book) {
+  const sourceBadge = book.source === 'crawler' ? '<span style="position:absolute;top:6px;right:6px;background:rgba(76,217,100,0.9);color:#fff;font-size:10px;padding:2px 6px;border-radius:4px;z-index:1;">公版</span>' : '';
+  return `<div class="book-card" style="position:relative;" onclick="navigate('detail', {bookId:${JID(book.id)}})">
+    ${sourceBadge}
+    <div class="book-cover" style="background:${gradientStyle(book.gradient)};">
+      <span>${book.title}</span>
+      <small>${book.author}</small>
+    </div>
+    <div class="book-title">${book.title}</div>
+    <div class="book-author">${book.author}</div>
+    <div class="book-meta">
+      <span>${book.status === '连载' ? '连载中' : '已完结'}</span>
+      <span class="book-rating">★${book.rating}</span>
+    </div>
+  </div>`;
+}
+
+// ==================== Render: Home ====================
+function renderHome() {
+  const sortedByHot = [...BOOKS_DATA].sort((a, b) => b.hot - a.hot);
+  const featured = sortedByHot[0];
+  const hotBooks = sortedByHot.slice(0, 6);
+  const newBooks = [...BOOKS_DATA].filter(b => b.status === '连载').slice(0, 6);
+  const finishedBooks = [...BOOKS_DATA].filter(b => b.status === '完结').slice(0, 6);
+
+  const newSection = newBooks.length > 0 ? `
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">新书速递</div>
+        <div class="section-more" onclick="navigate('category',{category:'xuanhuan'})">查看更多 →</div>
+      </div>
+      <div class="book-grid">
+        ${newBooks.map(b => renderBookCard(b)).join('')}
+      </div>
+    </div>` : '';
+
+  const finishedSection = finishedBooks.length > 0 ? `
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">完本精品</div>
+        <div class="section-more" onclick="navigate('ranking')">查看更多 →</div>
+      </div>
+      <div class="book-grid">
+        ${finishedBooks.map(b => renderBookCard(b)).join('')}
+      </div>
+    </div>` : '';
+
+  return `
+    <div class="hero-banner" onclick="navigate('detail', {bookId:${JID(featured.id)}})">
+      <div class="hero-book-cover" style="background:${gradientStyle(featured.gradient)};">
+        <span>${featured.title}</span>
+        <small>${featured.author}</small>
+      </div>
+      <div class="hero-info">
+        <div class="hero-tag">${featured.source === 'crawler' ? '📚 公版全文' : '🔥 编辑推荐'}</div>
+        <div class="hero-title">${escapeHtml(featured.title)}</div>
+        <div class="hero-author">作者：${escapeHtml(featured.author)} · ${featured.status === '连载' ? '连载中' : '已完结'} · ${featured.words}万字</div>
+        <div class="hero-desc">${escapeHtml(featured.desc)}</div>
+        <button class="hero-btn" onclick="event.stopPropagation(); openReader(${JID(featured.id)})">立即阅读</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">热门推荐</div>
+        <div class="section-more" onclick="navigate('ranking')">查看更多 →</div>
+      </div>
+      <div class="book-grid">
+        ${hotBooks.map(b => renderBookCard(b)).join('')}
+      </div>
+    </div>
+
+    ${newSection}
+    ${finishedSection}
+  `;
+}
+
+// ==================== Render: Bookshelf ====================
+function renderBookshelf() {
+  const shelf = getShelf();
+  const favorites = getFavorites();
+  const likes = getLikes();
+
+  const shelfBooks = shelf.map(s => {
+    const book = getBookById(s.id);
+    if (!book) return null;
+    const progress = getReadProgress(s.id);
+    return {
+      ...book,
+      lastChapter: Math.max(s.lastChapter || 1, progress),
+      lastTime: s.lastTime,
+      isFav: favorites.includes(s.id),
+      isLike: likes.includes(s.id),
+    };
+  }).filter(b => b);
+
+  const counts = {
+    all: shelfBooks.length,
+    favorites: shelfBooks.filter(b => b.isFav).length,
+    likes: shelfBooks.filter(b => b.isLike).length,
+  };
+
+  let filteredBooks = shelfBooks;
+  if (shelfTab === 'favorites') {
+    filteredBooks = shelfBooks.filter(b => b.isFav);
+  } else if (shelfTab === 'likes') {
+    filteredBooks = shelfBooks.filter(b => b.isLike);
+  }
+
+  const tabsHtml = `
+    <div class="shelf-tabs">
+      <button class="shelf-tab ${shelfTab === 'all' ? 'active' : ''}" onclick="switchShelfTab('all')">
+        全部<span class="shelf-tab-count">${counts.all}</span>
+      </button>
+      <button class="shelf-tab ${shelfTab === 'favorites' ? 'active' : ''}" onclick="switchShelfTab('favorites')">
+        ★ 收藏<span class="shelf-tab-count">${counts.favorites}</span>
+      </button>
+      <button class="shelf-tab ${shelfTab === 'likes' ? 'active' : ''}" onclick="switchShelfTab('likes')">
+        ♥ 喜欢<span class="shelf-tab-count">${counts.likes}</span>
+      </button>
+    </div>
+  `;
+
+  const toolbarHtml = `
+    <div class="shelf-toolbar">
+      <button class="shelf-tool-btn" onclick="exportShelfState()" title="把书架/收藏/喜欢清单导出成 bookshelf_state.json 备份；也用于配合电脑端 cleanup_shelf.py 清理已删除小说的本地缓存（普通读者一般用不到）">
+        📤 导出书架清单
+      </button>
+      <button class="shelf-tool-btn" onclick="pickLocalTxt()" title="选择 .txt 文件，逐个做纯文本安全检测后导入书架">
+        📥 导入本地TXT
+      </button>
+      <button class="shelf-tool-btn" onclick="authLogout()" title="锁定并退出当前本机账号">
+        🔒 退出登录
+      </button>
+    </div>
+  `;
+
+  if (shelfBooks.length === 0) {
+    return `
+      <div class="bookshelf-header">
+        <div class="bookshelf-title">我的书架</div>
+        <div class="bookshelf-count">共 0 本</div>
+      </div>
+      ${tabsHtml}
+      <div class="empty-state">
+        <div class="empty-icon">📚</div>
+        <div class="empty-text">书架空空如也</div>
+        <div class="empty-hint">快去发现好看的小说吧</div>
+        <div class="empty-btn" onclick="navigate('home')">去逛逛</div>
+      </div>
+    `;
+  }
+
+  if (filteredBooks.length === 0) {
+    const emptyMsg = shelfTab === 'favorites' ? '还没有收藏的小说' : '还没有喜欢的小说';
+    const emptyIcon = shelfTab === 'favorites' ? '★' : '♥';
+    const hint = shelfTab === 'favorites'
+      ? '在小说详情页点击 ☆ 收藏 即可添加'
+      : '爬虫下载的小说会自动加入喜欢，也可在详情页点击 ♡ 喜欢';
+    return `
+      <div class="bookshelf-header">
+        <div class="bookshelf-title">我的书架</div>
+        <div class="bookshelf-count">共 ${counts.all} 本</div>
+      </div>
+      ${tabsHtml}
+      ${toolbarHtml}
+      <div class="empty-state">
+        <div class="empty-icon">${emptyIcon}</div>
+        <div class="empty-text">${emptyMsg}</div>
+        <div class="empty-hint">${hint}</div>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="bookshelf-header">
+      <div class="bookshelf-title">我的书架</div>
+      <div class="bookshelf-count">共 ${counts.all} 本</div>
+    </div>
+    ${tabsHtml}
+    ${toolbarHtml}
+    <div class="book-grid">
+      ${filteredBooks.map(b => `
+        <div class="shelf-book-wrapper">
+          <button class="shelf-remove-btn" onclick="event.stopPropagation();removeShelfBook(${JID(b.id)})" title="移出书架">✕</button>
+          <div class="book-card" onclick="navigate('detail', {bookId:${JID(b.id)}})">
+            <div class="book-cover" style="background:${gradientStyle(b.gradient)};">
+              <span>${b.title}</span>
+              <small>${b.author}</small>
+            </div>
+            <div class="book-title">${b.title}</div>
+            <div class="book-author">${b.author}</div>
+            <div class="book-meta">
+              <span>读到 第${b.lastChapter}章</span>
+            </div>
+            <div class="shelf-badges">
+              ${b.isFav ? '<span class="shelf-badge fav">★ 收藏</span>' : ''}
+              ${b.isLike ? '<span class="shelf-badge like">♥ 喜欢</span>' : ''}
+              ${b.source === 'crawler' ? '<span class="shelf-badge src">公版</span>' : ''}
+            </div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function switchShelfTab(tab) {
+  shelfTab = tab;
+  render();
+}
+
+function removeShelfBook(bookId) {
+  const book = getBookById(bookId);
+  const bookTitle = book ? book.title : '该小说';
+  if (!confirm(`确定将《${bookTitle}》移出书架吗？` +
+    (book && book.source === 'crawler' ? '\n\n提示：移出后可点击「导出书架状态」并运行 cleanup_shelf.py 清理本地缓存文件。' : ''))) {
+    return;
+  }
+
+  removeFromShelf(bookId);
+  // 同时从收藏和喜欢中移除
+  saveFavorites(getFavorites().filter(id => id !== bookId));
+  saveLikes(getLikes().filter(id => id !== bookId));
+
+  showToast('已移出书架');
+  render();
+}
+
+function exportShelfState() {
+  const shelf = getShelf();
+  const favorites = getFavorites();
+  const likes = getLikes();
+
+  // 只导出爬虫小说（有本地缓存的），同时包含完整书架信息
+  const crawlerBooks = shelf
+    .map(s => getBookById(s.id))
+    .filter(b => b && b.source === 'crawler')
+    .map(b => ({
+      id: b.id,
+      title: b.title,
+      author: b.author,
+      favorite: favorites.includes(b.id),
+      liked: likes.includes(b.id),
+    }));
+
+  const state = {
+    exportTime: new Date().toISOString(),
+    shelfCrawlerBooks: crawlerBooks,
+    allShelfIds: shelf.map(s => s.id),
+    favorites: favorites,
+    likes: likes,
+  };
+
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'bookshelf_state.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('已导出 bookshelf_state.json（书架/收藏/喜欢清单备份）');
+}
+
+function toggleFavBtn(bookId) {
+  const fav = toggleFavorite(bookId);
+  showToast(fav ? '已收藏' : '已取消收藏');
+  render();
+}
+
+function toggleLikeBtn(bookId) {
+  const like = toggleLike(bookId);
+  showToast(like ? '已喜欢' : '已取消喜欢');
+  render();
+}
+
+// ==================== Render: Category ====================
+function renderCategory() {
+  const catBooks = BOOKS_DATA.filter(b => b.category === currentCategory);
+  const cat = CATEGORIES.find(c => c.id === currentCategory);
+
+  return `
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">小说分类</div>
+      </div>
+      <div class="category-grid">
+        ${CATEGORIES.map(c => `
+          <div class="category-card ${c.id === currentCategory ? 'active' : ''}" onclick="navigate('category',{category:'${c.id}'});">
+            <div class="category-icon">${c.icon}</div>
+            <div class="category-name">${c.name}</div>
+            <div class="category-count">${BOOKS_DATA.filter(b => b.category === c.id).length} 本</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">${cat.icon} ${cat.name}小说</div>
+        <div class="section-more">共 ${catBooks.length} 本</div>
+      </div>
+      <div class="book-grid">
+        ${catBooks.map(b => renderBookCard(b)).join('')}
+      </div>
+    </div>
+  `;
+}
+
+// ==================== Render: Ranking ====================
+function renderRanking() {
+  const ranked = [...BOOKS_DATA].sort((a,b) => b.hot - a.hot).slice(0, 10);
+
+  const rankClass = (i) => {
+    if (i === 0) return 'gold';
+    if (i === 1) return 'silver';
+    if (i === 2) return 'bronze';
+    return '';
+  };
+
+  return `
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">🏆 人气榜 Top 10</div>
+      </div>
+      <div class="ranking-list">
+        ${ranked.map((b, i) => `
+          <div class="ranking-item" onclick="navigate('detail', {bookId:${JID(b.id)}})">
+            <div class="rank-num ${rankClass(i)}">${i + 1}</div>
+            <div class="rank-cover" style="background:${gradientStyle(b.gradient)};">
+              ${b.title.length > 4 ? b.title.substring(0,4) : b.title}
+            </div>
+            <div class="rank-info">
+              <div class="rank-title">${b.title}</div>
+              <div class="rank-meta">
+                <span>${b.author}</span>
+                <span>${b.status === '连载' ? '连载中' : '已完结'}</span>
+                <span>${b.words}万字</span>
+              </div>
+            </div>
+            <div class="rank-hot">${formatNumber(b.hot)}人气</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+// ==================== Render: Search ====================
+function renderSearch() {
+  const q = searchQuery.toLowerCase();
+  const results = BOOKS_DATA.filter(b =>
+    b.title.toLowerCase().includes(q) ||
+    b.author.toLowerCase().includes(q) ||
+    b.tags.some(t => t.toLowerCase().includes(q))
+  );
+
+  return `
+    <div class="search-header">
+      <div class="search-query">搜索：<strong>${searchQuery}</strong></div>
+      <div class="search-count">找到 ${results.length} 本相关书籍</div>
+    </div>
+    ${results.length === 0 ? `
+      <div class="empty-state">
+        <div class="empty-icon">🔍</div>
+        <div class="empty-text">没有找到相关书籍</div>
+        <div class="empty-hint">换个关键词试试吧</div>
+      </div>
+    ` : `
+      <div class="book-grid">
+        ${results.map(b => renderBookCard(b)).join('')}
+      </div>
+    `}
+  `;
+}
+
+// ==================== Render: 标签结果（点标签看同标签的书） ====================
+// 精确匹配某标签下的书；状态/来源类标签走对应字段
+function booksByTag(tag) {
+  const t = String(tag || '').trim().toLowerCase();
+  if (!t) return [];
+  return BOOKS_DATA.filter(b => {
+    if (t === '已完结' || t === '完结') return b.status !== '连载';
+    if (t === '连载中' || t === '连载') return b.status === '连载';
+    if (t === '公版全文' || t === '公版书') return b.source === 'crawler';
+    return (b.tags || []).some(x => String(x).toLowerCase() === t);
+  });
+}
+function openTag(enc) {
+  const tag = decodeURIComponent(enc);
+  navigate('tag', { tag });
+}
+function renderTag() {
+  const results = booksByTag(currentTag);
+  return `
+    <div class="search-header">
+      <div class="search-query">标签：<strong>#${escapeHtml(currentTag)}</strong></div>
+      <div class="search-count">共 ${results.length} 本同标签书籍</div>
+    </div>
+    ${results.length === 0 ? `
+      <div class="empty-state">
+        <div class="empty-icon">🏷️</div>
+        <div class="empty-text">该标签下暂时没有书籍</div>
+        <div class="empty-hint">看看其他标签吧</div>
+      </div>
+    ` : `
+      <div class="book-grid">
+        ${results.map(b => renderBookCard(b)).join('')}
+      </div>
+    `}
+  `;
+}
+
+// ==================== Render: Detail ====================
+function renderDetail() {
+  const book = getBookById(currentBookId);
+  if (!book) return '<div>书籍不存在</div>';
+
+  const inShelf = isInShelf(book.id);
+  const isFav = isFavorite(book.id);
+  const isLike = isLiked(book.id);
+  const latestChapters = [];
+  const startChap = Math.max(1, book.chapters - 9);
+  for (let i = startChap; i <= book.chapters; i++) {
+    latestChapters.push({ num: i, title: generateChapterTitle(book.id, i) });
+  }
+  latestChapters.reverse();
+
+  return `
+    <div class="detail-container">
+      <div class="detail-top">
+        <div class="detail-cover" style="background:${gradientStyle(book.gradient)};">
+          <span>${book.title}</span>
+          <small>${book.author} 著</small>
+        </div>
+        <div class="detail-main">
+          <h1 class="detail-title">${book.title}</h1>
+          <div class="detail-author">作者：${book.author}</div>
+          <div class="detail-tags">
+            ${book.tags.map(t => `<span class="tag tag-clickable" title="查看所有「${t}」的书" onclick="openTag('${encodeURIComponent(t)}')">${escapeHtml(t)}</span>`).join('')}
+            ${book.source === 'crawler' ? `<span class="tag tag-clickable" style="background:#4cd964;color:#fff;" title="查看所有公版全文书籍" onclick="openTag('${encodeURIComponent('公版全文')}')">公版全文</span>` : ''}
+            <span class="tag tag-clickable" title="查看同状态书籍" onclick="openTag('${encodeURIComponent(book.status === '连载' ? '连载中' : '已完结')}')">${book.status === '连载' ? '连载中' : '已完结'}</span>
+          </div>
+          <div class="detail-stats">
+            <div class="stat-item">
+              <div class="stat-value">${book.rating}</div>
+              <div class="stat-label">评分</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value">${book.words}万</div>
+              <div class="stat-label">字数</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value">${formatNumber(book.hot)}</div>
+              <div class="stat-label">人气</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value">${book.chapters}</div>
+              <div class="stat-label">章节</div>
+            </div>
+          </div>
+          <div class="detail-actions">
+            <button class="btn btn-primary" onclick="openReader(${JID(book.id)})">
+              📖 ${getReadProgress(book.id) > 1 ? '继续阅读' : '开始阅读'}
+            </button>
+            <button class="btn ${inShelf ? 'btn-added' : 'btn-outline'}" onclick="toggleShelf(${JID(book.id)})">
+              ${inShelf ? '✓ 已加入书架' : '➕ 加入书架'}
+            </button>
+            <button class="btn-icon ${isFav ? 'active-fav' : ''}" onclick="toggleFavBtn(${JID(book.id)})">
+              ${isFav ? '★ 已收藏' : '☆ 收藏'}
+            </button>
+            <button class="btn-icon ${isLike ? 'active-like' : ''}" onclick="toggleLikeBtn(${JID(book.id)})">
+              ${isLike ? '♥ 已喜欢' : '♡ 喜欢'}
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="detail-desc-section">
+        <div class="detail-desc-title">作品简介</div>
+        <div class="detail-desc ${descExpanded ? '' : 'collapsed'}" id="descText">${escapeHtml(book.desc)}</div>
+        <span class="desc-toggle" onclick="toggleDesc()">${descExpanded ? '收起 ▲' : '展开 ▼'}</span>
+      </div>
+    </div>
+
+    <div class="chapter-section">
+      <div class="chapter-section-header">
+        <div class="chapter-section-title">最新章节</div>
+        <div class="chapter-toggle" onclick="showAllChapters=!showAllChapters;render();">
+          ${showAllChapters ? '收起目录' : '查看全部章节 →'}
+        </div>
+      </div>
+      <div class="latest-chapters">
+        ${latestChapters.slice(0, showAllChapters ? 0 : 10).map(c => `
+          <div class="chapter-item" onclick="openReader(${JID(book.id)}, ${c.num})">
+            <span>${c.title}</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    ${showAllChapters ? `
+    <div class="chapter-section">
+      <div class="chapter-section-header">
+        <div class="chapter-section-title">全部章节 (${book.chapters}章)</div>
+      </div>
+      <div class="all-chapters-grid" id="allChaptersGrid">
+        ${generateChapterList(book)}
+      </div>
+    </div>
+    ` : ''}
+  `;
+}
+
+function generateChapterList(book) {
+  let html = '';
+  const total = book.chapters;
+  const showAll = total <= 500;
+
+  if (showAll) {
+    for (let i = 1; i <= total; i++) {
+      html += `<div class="chapter-item" onclick="openReader(${JID(book.id)}, ${i})">
+        <span>${generateChapterTitle(book.id, i)}</span>
+      </div>`;
+    }
+  } else {
+    for (let i = 1; i <= 100; i++) {
+      html += `<div class="chapter-item" onclick="openReader(${JID(book.id)}, ${i})">
+        <span>${generateChapterTitle(book.id, i)}</span>
+      </div>`;
+    }
+    html += `<div style="grid-column:1/-1;text-align:center;padding:12px;color:var(--text-muted);font-size:13px;">
+      中间章节请在阅读页目录中查看
+    </div>`;
+    for (let i = total - 99; i <= total; i++) {
+      html += `<div class="chapter-item" onclick="openReader(${JID(book.id)}, ${i})">
+        <span>${generateChapterTitle(book.id, i)}</span>
+      </div>`;
+    }
+  }
+  return html;
+}
+
+function toggleDesc() {
+  descExpanded = !descExpanded;
+  const el = document.getElementById('descText');
+  if (el) {
+    el.classList.toggle('collapsed', !descExpanded);
+  }
+  render();
+}
+
+function toggleShelf(bookId) {
+  if (isInShelf(bookId)) {
+    removeFromShelf(bookId);
+    showToast('已移出书架');
+  } else {
+    addToShelf(bookId);
+    showToast('已加入书架');
+  }
+  render();
+}
+
+function openReader(bookId, chapter) {
+  currentBookId = bookId;
+  const p = getProgressObj(bookId);
+  currentChapterNum = chapter || p.c;
+  _pendingScrollRatio = chapter ? 0 : p.s;
+  findQuery = ''; autoScrolling = false;
+  saveReadProgress(bookId, currentChapterNum, _pendingScrollRatio || 0);
+  navigate('reader');
+}
+
+// ==================== Render: Reader ====================
+function renderReader() {
+  const book = getBookById(currentBookId);
+  if (!book) {
+    return `
+      <div class="reader" style="--reader-bg:#f5efe0;--reader-text:#2c1810;">
+        <div class="reader-header" id="readerHeader">
+          <div class="reader-back" onclick="navigate('home')">← 返回首页</div>
+          <div class="reader-book-title">错误</div>
+          <div style="width:40px;"></div>
+        </div>
+        <div class="reader-content">
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:60vh;gap:16px;">
+            <div style="font-size:48px;">📖</div>
+            <div style="font-size:18px;">书籍不存在</div>
+            <button class="reader-nav-btn" onclick="navigate('home')">返回首页</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  const chapterTitle = generateChapterTitle(book.id, currentChapterNum);
+  const content = generateChapterContent(book.id, currentChapterNum);
+  const total = book.chapters;
+  const progress = Math.round((currentChapterNum / total) * 100);
+  const inShelf = isInShelf(book.id);
+
+  const themes = {
+    light: { bg: '#f5efe0', text: '#2c1810' },
+    sepia: { bg: '#efe2c4', text: '#4a3520' },
+    paper: { bg: '#c7edcc', text: '#2c3e2c' },
+    dark: { bg: '#1a1510', text: '#e8dcc8' },
+    night: { bg: '#0d0d1a', text: '#6b7db3' },
+    amoled: { bg: '#000000', text: '#b8c0cc' },
+  };
+  const t = themes[readerTheme];
+  // 为每个非空段落标注朗读序号（与 ttsCurrentParagraphs 过滤后顺序一致），供点哪段读哪段
+  let __ttsParaIdx = -1, __findCount = 0;
+  const fq = findQuery.trim();
+  const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const fRe = fq ? new RegExp(escRe(fq), 'gi') : null;
+  function highlightHtml(raw) {
+    const safe = escapeHtml(raw);
+    if (!fRe) return safe;
+    return safe.replace(fRe, m => `<mark class="find-hit" data-find="${__findCount++}">${m}</mark>`);
+  }
+  const readerParasHtml = content.map(p => {
+    const __txt = String(p == null ? '' : p).trim();
+    let __attr = '';
+    if (__txt) { __ttsParaIdx++; __attr = ` data-tts-idx="${__ttsParaIdx}"`; }
+    return `<p${__attr}>${highlightHtml(p)}</p>`;
+  }).join('');
+
+  return `
+    <div class="reader" style="--reader-bg:${t.bg};--reader-text:${t.text};">
+      <div class="reader-header ${readerToolsVisible ? '' : 'hidden'}" id="readerHeader">
+        <div class="reader-back" onclick="closeReader()">← 返回</div>
+        <div class="reader-book-title">${book.title} · ${chapterTitle}</div>
+        <div class="reader-chapter-btn" onclick="toggleChapterModal()">目录</div>
+      </div>
+
+      <div class="reader-content" id="readerContent" style="max-width:${rpref.maxWidth}px;" onclick="toggleReaderTools()">
+        <div class="tap-zone left" onclick="event.stopPropagation();prevChapter()"></div>
+        <div class="tap-zone right" onclick="event.stopPropagation();nextChapter()"></div>
+        <h2 class="reader-chapter-title">${chapterTitle}</h2>
+        <div class="reader-text" style="font-size:${readerFontSize}px;font-family:${READER_FONTS[readerFontFamily].family};line-height:${rpref.lineHeight};--para-gap:${rpref.paraGap};">
+          ${readerParasHtml}
+        </div>
+        <div style="text-align:center;color:var(--reader-text);opacity:0.5;padding:30px 0;font-size:14px;font-family:var(--font-kai);letter-spacing:4px;">
+          —— 本章完 ——
+        </div>
+        <div style="display:flex;justify-content:center;gap:12px;padding-bottom:20px;">
+          <button class="reader-nav-btn" ${currentChapterNum <= 1 ? 'disabled' : ''} onclick="event.stopPropagation();prevChapter()">
+            上一章
+          </button>
+          <button class="reader-nav-btn" ${currentChapterNum >= total ? 'disabled' : ''} onclick="event.stopPropagation();nextChapter()">
+            下一章
+          </button>
+        </div>
+      </div>
+
+      <div class="reader-footer ${readerToolsVisible ? '' : 'hidden'}" id="readerFooter">
+        <div class="reader-nav">
+          <button class="reader-nav-btn" ${currentChapterNum <= 1 ? 'disabled' : ''} onclick="prevChapter()">← 上一章</button>
+          <div class="reader-progress-wrap">
+            <div class="reader-progress-bar" style="width:${progress}%"></div>
+            <div class="reader-progress-text">${currentChapterNum} / ${total} (${progress}%)</div>
+          </div>
+          <button class="reader-nav-btn" ${currentChapterNum >= total ? 'disabled' : ''} onclick="nextChapter()">下一章 →</button>
+        </div>
+        <div class="reader-tools">
+          <div class="reader-tool-group">
+            <span class="reader-tool-label">字号</span>
+            <div class="font-size-control">
+              <button class="font-btn" onclick="changeFontSize(-1)">A-</button>
+              <span class="font-size-val">${readerFontSize}</span>
+              <button class="font-btn" onclick="changeFontSize(1)">A+</button>
+            </div>
+          </div>
+          <div class="reader-tool-group">
+            <span class="reader-tool-label">听书</span>
+            <button class="reader-shelf-btn" id="ttsToggleBtn" onclick="ttsToggle()">${tts.playing ? (tts.paused ? '▶ 继续' : '⏸ 暂停') : '🔊 开始听书'}</button>
+            <button class="reader-shelf-btn" id="ttsStopBtn" onclick="ttsStop()" disabled>⏹ 停止</button>
+            <select class="tts-select" id="ttsEngineSelect" onchange="ttsOnEngineChange(this.value)" title="选择音源：系统语音/在线语音/离线引擎"></select>
+            <select class="tts-select" id="ttsVoiceSelect" onchange="ttsOnVoiceChange(this.value)" title="选择朗读音色"></select>
+            <select class="tts-select" id="ttsRateSelect" onchange="ttsOnRateChange(this.value)" title="朗读语速">
+              <option value="0.75">0.75x 慢速</option>
+              <option value="1">1.0x 正常</option>
+              <option value="1.25">1.25x</option>
+              <option value="1.5">1.5x 快速</option>
+              <option value="2">2.0x 极速</option>
+            </select>
+          </div>
+          <div class="reader-tool-group reader-more-wrap">
+            <button class="reader-shelf-btn" onclick="toggleReaderMore()">⋯ 更多</button>
+            <div class="reader-more-panel" id="readerMorePanel">
+              <div class="reader-more-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <b style="font-size:13px;color:var(--text-primary);letter-spacing:2px;">阅读设置</b>
+                <button class="seg-btn" onclick="closeReaderMore()">✕ 关闭</button>
+              </div>
+              <div class="reader-tool-group">
+                <span class="reader-tool-label">主题</span>
+                <div class="theme-options">
+                  <div class="theme-option theme-light ${readerTheme==='light'?'active':''}" onclick="setReaderTheme('light')" title="米黄"></div>
+                  <div class="theme-option theme-sepia ${readerTheme==='sepia'?'active':''}" onclick="setReaderTheme('sepia')" title="羊皮纸"></div>
+                  <div class="theme-option theme-paper ${readerTheme==='paper'?'active':''}" onclick="setReaderTheme('paper')" title="护眼绿"></div>
+                  <div class="theme-option theme-dark ${readerTheme==='dark'?'active':''}" onclick="setReaderTheme('dark')" title="深棕"></div>
+                  <div class="theme-option theme-night ${readerTheme==='night'?'active':''}" onclick="setReaderTheme('night')" title="夜间蓝"></div>
+                  <div class="theme-option theme-amoled ${readerTheme==='amoled'?'active':''}" onclick="setReaderTheme('amoled')" title="纯黑"></div>
+                </div>
+              </div>
+              <div class="reader-tool-group">
+                <span class="reader-tool-label">字体</span>
+                <div class="font-family-options">
+                  ${Object.keys(READER_FONTS).map(ff => `
+                    <button class="ff-btn ${readerFontFamily===ff?'active':''}" onclick="setReaderFontFamily('${ff}')" title="${READER_FONTS[ff].label}">${READER_FONTS[ff].label}</button>
+                  `).join('')}
+                </div>
+              </div>
+              <div class="reader-tool-group" style="flex-direction:column;align-items:stretch;gap:6px;">
+                <div class="rp-line"><label>行距</label>
+                  <input type="range" class="rp-range" min="1.4" max="3" step="0.1" value="${rpref.lineHeight}" oninput="setLineHeight(this.value)">
+                  <span class="rp-val" id="lhVal">${Number(rpref.lineHeight).toFixed(1)}</span></div>
+                <div class="rp-line"><label>段距</label>
+                  <input type="range" class="rp-range" min="0.4" max="2.4" step="0.1" value="${rpref.paraGap}" oninput="setParaGap(this.value)">
+                  <span class="rp-val" id="pgVal">${Number(rpref.paraGap).toFixed(1)}</span></div>
+                <div class="rp-line"><label>页宽</label>
+                  <input type="range" class="rp-range" min="480" max="1000" step="20" value="${rpref.maxWidth}" oninput="setMaxWidth(this.value)">
+                  <span class="rp-val" id="mwVal">${rpref.maxWidth}</span></div>
+                <div class="rp-line"><label>亮度</label>
+                  <input type="range" class="rp-range" min="0.35" max="1" step="0.01" value="${rpref.brightness}" oninput="setBrightness(this.value)">
+                  <span class="rp-val" id="brVal">${Math.round(rpref.brightness*100)}%</span></div>
+              </div>
+              <div class="reader-tool-group">
+                <span class="reader-tool-label">自动滚屏</span>
+                <button class="reader-shelf-btn ${autoScrolling?'':''}" id="autoScrollBtn" onclick="toggleAutoScroll()">${autoScrolling?'⏸ 停止滚动':'▶ 自动滚动'}</button>
+                <button class="seg-btn ${rpref.autoSpeed===0.5?'active':''}" onclick="setAutoSpeed(0.5)">慢</button>
+                <button class="seg-btn ${rpref.autoSpeed===1?'active':''}" onclick="setAutoSpeed(1)">中</button>
+                <button class="seg-btn ${rpref.autoSpeed===2?'active':''}" onclick="setAutoSpeed(2)">快</button>
+                <button class="seg-btn ${rpref.autoNext?'active':''}" onclick="toggleAutoNext()" title="滚动到本章末尾自动进入下一章">到底续读：${rpref.autoNext?'开':'关'}</button>
+              </div>
+              <div class="reader-tool-group">
+                <button class="reader-shelf-btn" onclick="addBookmark()">🔖 添加书签</button>
+                <button class="reader-shelf-btn" onclick="openFindInChapter()">🔍 本章查找</button>
+                <button class="reader-shelf-btn" onclick="exportBookTxt()">📄 导出TXT</button>
+              </div>
+              <div class="reader-stat" id="readerStatLine">${readerStatText()}</div>
+              <div class="reader-tool-group">
+                <button class="reader-shelf-btn" onclick="toggleShelf(${JID(book.id)})">
+                  ${inShelf ? '✓ 已加入书架' : '加入书架'}
+                </button>
+                <button class="reader-shelf-btn" onclick="toggleFavBtn(${JID(book.id)})" style="${isFavorite(book.id) ? 'background:#fff3cd;border-color:#d4a84b;color:#856404;' : ''}">
+                  ${isFavorite(book.id) ? '★ 已收藏' : '☆ 收藏'}
+                </button>
+                <button class="reader-shelf-btn" onclick="toggleLikeBtn(${JID(book.id)})" style="${isLiked(book.id) ? 'background:#f8d7da;border-color:#e74c3c;color:#c0392b;' : ''}">
+                  ${isLiked(book.id) ? '♥ 已喜欢' : '♡ 喜欢'}
+                </button>
+              </div>
+              <div class="reader-tool-group">
+                <button class="reader-shelf-btn" onclick="openStandaloneRecorder()">🎤 录音 / 保存 / 分享</button>
+              </div>
+              <div class="reader-tool-group">
+                <span class="reader-tool-label">离线语音包（微信/QQ 共用，只下一次）</span>
+                <button class="reader-shelf-btn" onclick="ttsExportPack()">📦 导出离线语音包</button>
+                <button class="reader-shelf-btn" onclick="ttsImportPackClick()">📥 导入离线语音包</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      ${showChapterModal ? renderChapterModal(book) : ''}
+
+      <div class="tts-bar" id="ttsBar">
+        <div class="tts-bar-info">
+          <span class="tts-bar-icon">🎧</span>
+          <span class="tts-bar-text" id="ttsBarText">准备听书</span>
+        </div>
+        <div class="tts-bar-actions">
+          <button class="tts-bar-btn" onclick="ttsJumpPara(-1)" title="上一段">⏮</button>
+          <button class="tts-bar-btn tts-bar-main" id="ttsBarToggle" onclick="ttsToggle()" title="播放/暂停">▶</button>
+          <button class="tts-bar-btn" onclick="ttsJumpPara(1)" title="下一段">⏭</button>
+          <button class="tts-bar-btn" onclick="ttsStop()" title="停止朗读">⏹</button>
+        </div>
+      </div>
+
+      <button class="auto-fab ${autoScrolling?'on':''}" id="autoFab" onclick="toggleAutoScroll()" title="自动滚屏">${autoScrolling?'⏸':'▶'}</button>
+      <div class="reader-brightness" id="readerBrightness" style="opacity:${(1-rpref.brightness)*0.78};"></div>
+    </div>
+  `;
+}
+
+function renderChapterModal(book) {
+  const total = book.chapters;
+  const f = chapterFilter.trim().toLowerCase();
+  let items = '';
+  if (chapterTab === 'mark') {
+    const bms = getBookmarks(book.id);
+    if (!bms.length) {
+      items = '<div style="padding:28px 16px;text-align:center;color:var(--text-muted);font-size:13px;line-height:2;">还没有书签<br>阅读时长按「更多 → 添加书签」即可记录当前位置</div>';
+    } else {
+      items = bms.slice().reverse().map((bm, k) => `
+        <div class="bm-item" onclick="goBookmark(${bm.ch}, ${bm.ratio})">
+          <div class="bm-main">
+            <div class="bm-title">${escapeHtml(bm.title)}</div>
+            <div class="bm-time">${bm.timeText}</div>
+          </div>
+          <span class="bm-del" onclick="event.stopPropagation();delBookmark('${bm.id}')">删除</span>
+        </div>`).join('');
+    }
+  } else if (f) {
+    let hits = 0;
+    for (let i = 1; i <= total; i++) {
+      const t = generateChapterTitle(book.id, i);
+      if (t.toLowerCase().includes(f)) {
+        hits++;
+        items += `<div class="chapter-modal-item ${i === currentChapterNum ? 'current' : ''}" onclick="goToChapter(${i})"><span>${escapeHtml(t)}</span></div>`;
+      }
+    }
+    if (!hits) items = '<div style="padding:28px 16px;text-align:center;color:var(--text-muted);font-size:13px;">没有匹配的章节</div>';
+  } else {
+    for (let i = 1; i <= Math.min(200, total); i++) {
+      items += `<div class="chapter-modal-item ${i === currentChapterNum ? 'current' : ''}" onclick="goToChapter(${i})">
+        <span>${generateChapterTitle(book.id, i)}</span>
+      </div>`;
+    }
+    if (total > 200) {
+      items += `<div style="padding:12px;text-align:center;color:var(--text-muted);font-size:12px;">... 共 ${total} 章，可在上方搜索过滤 ...</div>`;
+      for (let i = total - 99; i <= total; i++) {
+        items += `<div class="chapter-modal-item ${i === currentChapterNum ? 'current' : ''}" onclick="goToChapter(${i})">
+          <span>${generateChapterTitle(book.id, i)}</span>
+        </div>`;
+      }
+    }
+  }
+
+  return `
+    <div class="chapter-modal-backdrop" onclick="toggleChapterModal()">
+      <div class="chapter-modal" onclick="event.stopPropagation()">
+        <div class="chapter-modal-header">
+          <div class="chapter-modal-title">${chapterTab==='mark'?'书签':'章节目录 ('+total+'章)'}</div>
+          <div class="chapter-modal-close" onclick="toggleChapterModal()">✕</div>
+        </div>
+        <div class="chapter-tabs">
+          <button class="seg-btn ${chapterTab==='list'?'active':''}" onclick="switchChapterTab('list')">目录</button>
+          <button class="seg-btn ${chapterTab==='mark'?'active':''}" onclick="switchChapterTab('mark')">书签 (${getBookmarks(book.id).length})</button>
+        </div>
+        ${chapterTab==='list' ? `
+        <div class="chapter-filter">
+          <input id="chapterFilterInput" value="${escapeHtml(chapterFilter)}" placeholder="过滤章节名（输入关键字）" oninput="onChapterFilter(this.value)">
+        </div>
+        ${f ? '' : `
+        <div class="chapter-modal-jump">
+          <input type="number" id="chapterJumpInput" min="1" max="${total}" value="${currentChapterNum}" placeholder="跳转到第...章" onkeypress="handleChapterJump(event, ${total})">
+          <button onclick="doChapterJump(${total})">跳转</button>
+        </div>`}` : ''}
+        <div class="chapter-modal-body" id="chapterModalBody">
+          ${items}
+        </div>
+      </div>
+    </div>
+  `;
+}
+function switchChapterTab(tab){ chapterTab = tab; render(); setTimeout(()=>{const b=document.getElementById('chapterModalBody');if(b)b.scrollTop=0;const i=document.getElementById('chapterFilterInput');if(i)i.focus();},30); }
+function onChapterFilter(v){ chapterFilter = v; const body=document.getElementById('chapterModalBody'); if(!body)return; const book=getBookById(currentBookId); if(!book)return;
+  // 局部刷新列表，避免输入失焦
+  const f=v.trim().toLowerCase(); let html='';let hits=0;
+  for(let i=1;i<=book.chapters;i++){const t=generateChapterTitle(book.id,i);if(t.toLowerCase().includes(f)){hits++;html+=`<div class="chapter-modal-item ${i===currentChapterNum?'current':''}" onclick="goToChapter(${i})"><span>${escapeHtml(t)}</span></div>`;}}
+  if(!hits)html='<div style="padding:28px 16px;text-align:center;color:var(--text-muted);font-size:13px;">没有匹配的章节</div>';
+  body.innerHTML=html; body.scrollTop=0;
+}
+
+function toggleReaderTools() {
+  // 点击正文切换工具栏显隐时，若“更多”面板还开着，先彻底关闭，避免 fixed 面板残留拦截点击
+  if (readerMoreOpen) closeReaderMore();
+  readerToolsVisible = !readerToolsVisible;
+  const header = document.getElementById('readerHeader');
+  const footer = document.getElementById('readerFooter');
+  if (header) header.classList.toggle('hidden', !readerToolsVisible);
+  if (footer) footer.classList.toggle('hidden', !readerToolsVisible);
+}
+
+function setReaderTheme(t) {
+  readerTheme = t;
+  localStorage.setItem('biquge_reader_theme', t);
+  render();
+}
+
+const READER_FONTS = {
+  sans:  { label: '黑体', family: 'var(--font-sans)' },
+  serif: { label: '宋体', family: 'var(--font-serif)' },
+  kai:   { label: '楷体', family: 'var(--font-kai)' },
+};
+function setReaderFontFamily(ff) {
+  readerFontFamily = ff;
+  localStorage.setItem('biquge_reader_font', ff);
+  render();
+}
+
+function changeFontSize(delta) {
+  const newSize = readerFontSize + delta;
+  if (newSize >= 14 && newSize <= 28) {
+    readerFontSize = newSize;
+    localStorage.setItem('biquge_font_size', newSize);
+    render();
+  }
+}
+
+function prevChapter() {
+  if (currentChapterNum > 1) {
+    currentChapterNum--;
+    _pendingScrollRatio = 0;
+    saveReadProgress(currentBookId, currentChapterNum, 0);
+    findQuery = '';
+    render();
+  }
+}
+
+function nextChapter() {
+  const book = getBookById(currentBookId);
+  if (book && currentChapterNum < book.chapters) {
+    currentChapterNum++;
+    _pendingScrollRatio = 0;
+    saveReadProgress(currentBookId, currentChapterNum, 0);
+    findQuery = '';
+    render();
+  }
+}
+
+function goToChapter(num) {
+  const book = getBookById(currentBookId);
+  if (!book) return;
+  const n = Math.max(1, Math.min(book.chapters, num));
+  currentChapterNum = n;
+  _pendingScrollRatio = 0;
+  saveReadProgress(currentBookId, n, 0);
+  findQuery = '';
+  showChapterModal = false;
+  render();
+}
+
+function toggleChapterModal() {
+  showChapterModal = !showChapterModal;
+  render();
+  if (showChapterModal) {
+    setTimeout(() => {
+      const body = document.getElementById('chapterModalBody');
+      if (body) {
+        const current = body.querySelector('.chapter-modal-item.current');
+        if (current) current.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }
+      const input = document.getElementById('chapterFilterInput') || document.getElementById('chapterJumpInput');
+      if (input) { input.focus(); if (input.select) try { input.select(); } catch (e) {} }
+    }, 50);
+  }
+}
+function handleChapterJump(e, total) {
+  if (e.key === 'Enter') doChapterJump(total);
+}
+function doChapterJump(total) {
+  const input = document.getElementById('chapterJumpInput');
+  if (!input) return;
+  const val = parseInt(input.value, 10);
+  if (!isNaN(val) && val >= 1 && val <= total) {
+    goToChapter(val);
+  } else {
+    showToast(`请输入 1-${total} 之间的章节号`);
+  }
+}
+
+function closeReader() {
+  stopAutoScroll();
+  navigate('detail', { bookId: currentBookId });
+}
+
+// ==================== 增强阅读：书签 / 排版 / 亮度 / 自动滚屏 / 本章查找 / 导出 / 计时 ====================
+const BM_KEY = 'biquge_bookmarks';
+function loadAllBookmarks() { try { return JSON.parse(localStorage.getItem(BM_KEY) || '{}'); } catch (e) { return {}; } }
+function saveAllBookmarks(o) { try { localStorage.setItem(BM_KEY, JSON.stringify(o)); } catch (e) {} }
+function getBookmarks(bookId) { return loadAllBookmarks()[bookId] || []; }
+function readerScrollRatio() {
+  const c = document.getElementById('readerContent');
+  if (!c || c.scrollHeight <= c.clientHeight) return 0;
+  return Math.max(0, Math.min(1, c.scrollTop / (c.scrollHeight - c.clientHeight)));
+}
+function fmtReadTime(sec) {
+  sec = Math.floor(sec);
+  if (sec < 60) return sec + ' 秒';
+  const m = Math.floor(sec / 60);
+  if (m < 60) return m + ' 分钟';
+  return Math.floor(m / 60) + ' 小时' + (m % 60) + ' 分';
+}
+function readerStatText() {
+  const bm = getBookmarks(currentBookId).length;
+  return `累计阅读 ${fmtReadTime(readSeconds)} · 本书书签 ${bm} 个 · 方向键/点两侧翻章，Esc 返回`;
+}
+function addBookmark() {
+  const book = getBookById(currentBookId);
+  if (!book) return;
+  const ratio = readerScrollRatio();
+  const all = loadAllBookmarks();
+  const list = all[book.id] || [];
+  const now = new Date();
+  const timeText = `${now.getMonth() + 1}-${now.getDate()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  list.push({
+    id: 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    ch: currentChapterNum, ratio: isNaN(ratio) ? 0 : ratio,
+    title: generateChapterTitle(book.id, currentChapterNum), timeText,
+  });
+  all[book.id] = list; saveAllBookmarks(all);
+  showToast('已添加书签：' + generateChapterTitle(book.id, currentChapterNum));
+  const s = document.getElementById('readerStatLine'); if (s) s.textContent = readerStatText();
+}
+function delBookmark(id) {
+  const all = loadAllBookmarks();
+  for (const k in all) all[k] = all[k].filter(b => b.id !== id);
+  saveAllBookmarks(all); render();
+}
+function goBookmark(ch, ratio) {
+  showChapterModal = false;
+  currentChapterNum = ch;
+  saveReadProgress(currentBookId, ch, ratio);
+  _pendingScrollRatio = ratio;
+  render();
+}
+let _pendingScrollRatio = null;
+
+// ---- 排版 / 亮度（滑条实时调，松手/变动即保存；不整页重绘，避免滑条卡顿） ----
+function setLineHeight(v) {
+  rpref.lineHeight = parseFloat(v); saveRpref();
+  const t = document.querySelector('.reader-text'); if (t) t.style.lineHeight = v;
+  const el = document.getElementById('lhVal'); if (el) el.textContent = Number(v).toFixed(1);
+}
+function setParaGap(v) {
+  rpref.paraGap = parseFloat(v); saveRpref();
+  const t = document.querySelector('.reader-text'); if (t) t.style.setProperty('--para-gap', v);
+  const el = document.getElementById('pgVal'); if (el) el.textContent = Number(v).toFixed(1);
+}
+function setMaxWidth(v) {
+  rpref.maxWidth = parseInt(v, 10); saveRpref();
+  const c = document.getElementById('readerContent'); if (c) c.style.maxWidth = v + 'px';
+  const el = document.getElementById('mwVal'); if (el) el.textContent = v;
+}
+function setBrightness(v) {
+  rpref.brightness = parseFloat(v); saveRpref();
+  const o = document.getElementById('readerBrightness'); if (o) o.style.opacity = (1 - rpref.brightness) * 0.78;
+  const el = document.getElementById('brVal'); if (el) el.textContent = Math.round(rpref.brightness * 100) + '%';
+}
+
+// ---- 自动滚屏 ----
+function toggleAutoScroll() { autoScrolling ? stopAutoScroll() : startAutoScroll(); }
+function startAutoScroll() {
+  const c = document.getElementById('readerContent');
+  if (!c) return;
+  if (_autoRAF) cancelAnimationFrame(_autoRAF); // 防止重绘后叠加多个滚动帧
+  autoScrolling = true;
+  _autoLast = 0;
+  const step = () => {
+    if (!autoScrolling) { _autoRAF = null; return; }
+    const el = document.getElementById('readerContent');
+    if (el) {
+      el.scrollTop += rpref.autoSpeed * 0.35; // 每帧位移，约 60fps
+      if (el.scrollTop + el.clientHeight >= el.scrollHeight - 2) {
+        const book = getBookById(currentBookId);
+        if (rpref.autoNext && book && currentChapterNum < book.chapters) { stopAutoScroll(); nextChapter(); return; }
+      }
+    }
+    _autoRAF = requestAnimationFrame(step);
+  };
+  _autoRAF = requestAnimationFrame(step);
+  const fab = document.getElementById('autoFab'); if (fab) { fab.classList.add('on'); fab.textContent = '⏸'; }
+  const btn = document.getElementById('autoScrollBtn'); if (btn) btn.textContent = '⏸ 停止滚动';
+}
+function stopAutoScroll() {
+  autoScrolling = false;
+  if (_autoRAF) { cancelAnimationFrame(_autoRAF); _autoRAF = null; }
+  const fab = document.getElementById('autoFab'); if (fab) { fab.classList.remove('on'); fab.textContent = '▶'; }
+  const btn = document.getElementById('autoScrollBtn'); if (btn) btn.textContent = '▶ 自动滚动';
+}
+function setAutoSpeed(s) { rpref.autoSpeed = s; saveRpref(); render(); if (autoScrolling) { stopAutoScroll(); startAutoScroll(); } }
+function toggleAutoNext() { rpref.autoNext = !rpref.autoNext; saveRpref(); render(); showToast('滚到底自动续读：' + (rpref.autoNext ? '开' : '关')); }
+
+// ---- 本章查找 ----
+function openFindInChapter() {
+  const q = window.prompt('在本章中查找：', findQuery);
+  if (q === null) return;
+  findQuery = q.trim();
+  render();
+  if (findQuery) setTimeout(() => {
+    const marks = document.querySelectorAll('.reader-text mark.find-hit');
+    if (!marks.length) { showToast('本章未找到「' + findQuery + '」'); return; }
+    showToast(`本章找到 ${marks.length} 处，用 ↑/↓ 跳转`);
+    _findMarks = marks; _findIdx = -1; findJump(1);
+  }, 40);
+}
+let _findMarks = [], _findIdx = -1;
+function findJump(dir) {
+  if (!_findMarks.length) _findMarks = document.querySelectorAll('.reader-text mark.find-hit');
+  if (!_findMarks.length) return;
+  _findIdx = (_findIdx + dir + _findMarks.length) % _findMarks.length;
+  _findMarks.forEach(m => m.classList.remove('find-active'));
+  const cur = _findMarks[_findIdx];
+  cur.classList.add('find-active');
+  cur.scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
+
+// ---- 导出本书为 TXT（在线书 / 本地导入书均可用） ----
+function exportBookTxt() {
+  const book = getBookById(currentBookId);
+  if (!book) return;
+  let out = `${book.title}\n作者：${book.author || '未知'}\n${'='.repeat(40)}\n\n`;
+  for (let i = 1; i <= book.chapters; i++) {
+    out += '\n' + generateChapterTitle(book.id, i) + '\n\n';
+    out += (generateChapterContent(book.id, i) || []).join('\n');
+    out += '\n';
+  }
+  const blob = new Blob([out], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = book.title + '.txt';
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 300);
+  showToast('已导出 TXT');
+}
+
+// ---- 阅读计时 ----
+function startReadTimer() {
+  if (_readTimer) clearInterval(_readTimer);
+  _readTimer = setInterval(() => {
+    if (currentPage === 'reader' && !document.hidden) {
+      readSeconds++;
+      if (readSeconds % 10 === 0) {
+        try { localStorage.setItem('biquge_read_seconds', String(readSeconds)); } catch (e) {}
+      }
+    }
+  }, 1000);
+}
+
+// ---- 每次渲染阅读页后的绑定：滚动保存/恢复、计时、亮度、自动滚动 ----
+function readerAfterRender() {
+  if (currentPage !== 'reader') { stopAutoScroll(); return; }
+  const c = document.getElementById('readerContent');
+  if (c) {
+    // 恢复章内位置
+    const want = (_pendingScrollRatio != null) ? _pendingScrollRatio : getProgressObj(currentBookId).s;
+    _pendingScrollRatio = null;
+    requestAnimationFrame(() => { c.scrollTop = want * (c.scrollHeight - c.clientHeight); });
+    // 滚动时节流保存位置 + 到底续读
+    c.onscroll = () => {
+      if (_scrollSaveTimer) return;
+      _scrollSaveTimer = setTimeout(() => {
+        _scrollSaveTimer = null;
+        const ratio = readerScrollRatio();
+        saveScrollRatio(currentBookId, currentChapterNum, ratio);
+        if (rpref.autoNext && !autoScrolling && ratio > 0.985 && !_autoNextGuard) {
+          const book = getBookById(currentBookId);
+          if (book && currentChapterNum < book.chapters) {
+            _autoNextGuard = true;
+            setTimeout(() => { _autoNextGuard = false; }, 1500);
+            nextChapter();
+          }
+        }
+      }, 250);
+    };
+  }
+  startReadTimer();
+  if (autoScrolling) startAutoScroll();
+}
+
+// ==================== 有声书朗读（三引擎：系统语音 / 在线云端 / 离线神经） ====================
+// 引擎说明：
+//  system  —— 浏览器 Web Speech（免流量、多音色，Chrome/Edge/Safari 可用，微信内置内核多不支持）
+//  online  —— 百度翻译在线 TTS，播 MP3（需联网、标准女声，微信内置浏览器可直接用）
+//  offline —— sherpa-onnx WASM 本地神经 TTS（首次下载约 45MB，之后断网也能读，174 种音色）
+
+function ttsHasSynth() {
+  return !!window.speechSynthesis && typeof window.SpeechSynthesisUtterance !== 'undefined';
+}
+
+// 离线资源根路径（相对当前文档，兼容根目录与 /games/ 子目录）
+function ttsBase() { return 'tts/'; }
+
+const tts = {
+  playing: false,
+  paused: false,
+  paragraphs: [],
+  index: 0,
+  bookId: null,
+  chapterNum: null,
+  voiceURI: '',
+  rate: 1,
+  chapterEnded: false,
+  watchdog: null,
+  engine: null,        // 当前实际使用的引擎
+  enginePref: null,    // 用户偏好（localStorage）
+  offlineSid: 0,       // 离线音色编号
+  onlineVoice: 'baidu',// 在线引擎子音色：baidu 标准女声 | clone 我的录音（克隆待启用）
+  speakToken: 0,       // 发声代际令牌：停止/跳段/暂停即 +1，使旧回调失效
+  waitingEngine: false,// 离线引擎加载中、待就绪后续读
+  fbOnline: false,     // 本会话是否已向 online 回退过（防循环）
+  fbOffline: false,
+};
+let ttsVoices = [];
+
+// 离线音色候选（aishell3 共 174 个匿名说话人，先提供 20 个供切换对比）
+const TTS_OFFLINE_VOICES = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19];
+
+(function ttsRestorePrefs() {
+  try {
+    const v = localStorage.getItem('biquge_tts_voice');
+    if (v) tts.voiceURI = v;
+    const r = parseFloat(localStorage.getItem('biquge_tts_rate'));
+    if (!isNaN(r) && r > 0) tts.rate = r;
+    tts.enginePref = localStorage.getItem('biquge_tts_engine') || null;
+    const sid = parseInt(localStorage.getItem('biquge_tts_offline_sid'), 10);
+    if (!isNaN(sid)) tts.offlineSid = sid;
+    const ov = localStorage.getItem('biquge_tts_online_voice');
+    if (ov === 'clone' || ov === 'baidu') tts.onlineVoice = ov;
+  } catch (e) {}
+})();
+
+// ---------- 各类浮层：旧“不支持引导层 / 引擎选择 / 离线加载进度” ----------
+function ttsEl(id, cls, html) {
+  let el = document.getElementById(id);
+  if (el) return el;
+  el = document.createElement('div');
+  el.className = cls;
+  el.id = id;
+  el.innerHTML = html;
+  document.body.appendChild(el);
+  return el;
+}
+function ttsBuildHelp() {
+  ttsEl('ttsHelpMask', 'tts-help-mask',
+    '<div class="tts-help-card">' +
+      '<div class="tts-help-title">当前浏览器不支持系统语音朗读</div>' +
+      '<div class="tts-help-body">' +
+        '<p>你多半是在微信/QQ/抖音等 App 的内置浏览器里打开的。本阅读器已提供<b>在线云端语音</b>与<b>离线引擎</b>，无需跳出微信也能听书，可在下方听书栏的「音源」里切换。</p>' +
+        '<p>若想用系统自带的多音色语音：点右上角「···」选择「在浏览器打开」，安卓用 <b>Chrome/Edge</b>、iPhone 用 <b>Safari</b>。</p>' +
+      '</div>' +
+      '<button class="tts-help-ok" onclick="ttsHideUnsupported()">我知道了</button>' +
+    '</div>');
+  const m = document.getElementById('ttsHelpMask');
+  m.addEventListener('click', function (e) { if (e.target === m) ttsHideUnsupported(); });
+}
+function ttsShowUnsupported() {
+  ttsBuildHelp();
+  const m = document.getElementById('ttsHelpMask');
+  if (m) m.classList.add('show');
+}
+function ttsHideUnsupported() {
+  const m = document.getElementById('ttsHelpMask');
+  if (m) m.classList.remove('show');
+}
+
+// 首次流量选择弹窗（无系统语音时）
+function ttsBuildEnginePicker() {
+  ttsEl('ttsEngineMask', 'tts-help-mask',
+    '<div class="tts-help-card">' +
+      '<div class="tts-help-title">选择听书音源</div>' +
+      '<div class="tts-help-body">' +
+        '<p>检测到当前环境（微信/QQ 内置浏览器）没有系统语音，可选择两种方式听书：</p>' +
+      '</div>' +
+      '<div class="tts-engine-opt" onclick="ttsChooseEngine(\'online\')">' +
+        '<div class="tts-engine-opt-t">📶 流量充足 · 在线高清（百度在线语音）</div>' +
+        '<div class="tts-engine-opt-d">需联网；当前段落文本会发送到百度翻译 TTS 接口合成，标准女声、即点即读、不占存储空间</div>' +
+      '</div>' +
+      '<div class="tts-engine-opt" onclick="ttsChooseEngine(\'offline\')">' +
+        '<div class="tts-engine-opt-t">💾 流量紧张 · 离线引擎</div>' +
+        '<div class="tts-engine-opt-d">首次需下载约 45MB 语音引擎（较慢，仅一次），之后<b>断网也能听</b>，含多种音色</div>' +
+      '</div>' +
+      '<p class="tts-help-tip">之后可在听书栏「音源」随时切换；离线引擎会在本机缓存，第二次打开无需再下载。在线朗读会把当前段落文本发送给百度。</p>' +
+    '</div>');
+}
+function ttsShowEnginePicker() {
+  ttsBuildEnginePicker();
+  const m = document.getElementById('ttsEngineMask');
+  if (m) m.classList.add('show');
+}
+function ttsHideEnginePicker() {
+  const m = document.getElementById('ttsEngineMask');
+  if (m) m.classList.remove('show');
+}
+function ttsChooseEngine(eng) {
+  tts.enginePref = eng;
+  tts.engine = eng;
+  try { localStorage.setItem('biquge_tts_engine', eng); } catch (e) {}
+  ttsHideEnginePicker();
+  ttsPopulateEngineSelect();
+  ttsPopulateVoiceSelect();
+  if (eng === 'offline') {
+    ttsUnlockAudio();
+    ttsOfflineEnsure(false);
+  } else if (eng === 'online') {
+    ttsOfflineEnsure(true); // 选在线也在后台静默备好离线引擎
+  }
+  showToast(eng === 'offline' ? '已选择离线引擎，首次加载约 45MB，请稍候…' : (eng === 'online' ? '已选择在线语音，即点即读' : '已选择系统语音'));
+  const from = (typeof tts._resumeFrom === 'number') ? tts._resumeFrom : 0;
+  tts._resumeFrom = null;
+  ttsStartChapter(from);
+}
+
+// 离线加载进度浮层（非模态，不阻塞阅读）
+function ttsBuildLoadBar() {
+  ttsEl('ttsLoadCard', 'tts-load-card',
+    '<div class="tts-load-t">🎙 离线语音引擎准备中<span id="ttsLoadPct">0%</span></div>' +
+    '<div class="tts-load-track"><div class="tts-load-fill" id="ttsLoadFill"></div></div>' +
+    '<div class="tts-load-msg" id="ttsLoadMsg">正在初始化…</div>');
+}
+function ttsUpdateLoadBar(pct, msg) {
+  ttsBuildLoadBar();
+  const c = document.getElementById('ttsLoadCard');
+  if (c) c.classList.add('show');
+  const f = document.getElementById('ttsLoadFill');
+  const p = document.getElementById('ttsLoadPct');
+  const m = document.getElementById('ttsLoadMsg');
+  if (f) f.style.width = Math.max(0, Math.min(100, pct)) + '%';
+  if (p) { if (p) p.textContent = Math.round(pct) + '%'; }
+  if (m && msg) m.textContent = msg;
+}
+function ttsHideLoadBar() {
+  const c = document.getElementById('ttsLoadCard');
+  if (c) c.classList.remove('show');
+}
+
+function ttsInit() {
+  ttsPersistStorage();
+  ensureFflate(function () {}); // 预热压缩库并让其进入 SW 缓存，保证离线时也能导入离线包
+  ttsBuildHelp();
+  ttsBuildEnginePicker();
+  ttsBuildLoadBar();
+  ttsBindTapToClearSelection();
+  ttsBindTapParagraph();
+  // 读回本机已保存的克隆录音样本（仅更新入口状态）
+  cloneLoad().then(function () { ttsPopulateVoiceSelect(); }).catch(function () {});
+  window.addEventListener('beforeunload', ttsStop);
+  window.addEventListener('pagehide', ttsStop);
+  if (ttsHasSynth()) {
+    ttsLoadVoices();
+    try { window.speechSynthesis.addEventListener('voiceschanged', ttsLoadVoices); } catch (e) {}
+  } else {
+    let tries = 0;
+    const timer = setInterval(function () {
+      tries++;
+      if (ttsHasSynth()) {
+        clearInterval(timer);
+        ttsLoadVoices();
+        try { window.speechSynthesis.addEventListener('voiceschanged', ttsLoadVoices); } catch (e) {}
+        ttsPopulateEngineSelect();
+      } else if (tries > 20) {
+        clearInterval(timer);
+      }
+    }, 500);
+  }
+  ttsPopulateEngineSelect();
+  // 断网保底：默认引擎不是系统语音时（含 QQ/微信等默认“在线”的受限内核），
+  // 都在后台静默把离线引擎(约45MB)提前下好缓存；当前就要用离线才显示进度，默认在线则静默偷跑、不打扰
+  setTimeout(function () {
+    const engNow = ttsPickEngine();
+    if (engNow === 'system') return; // 系统语音足够，无需离线包
+    ttsUnlockAudio();
+    if (engNow === 'offline') { off.manualOffline = true; off.fgRetries = 0; ttsOfflineEnsure(false); } // 默认离线：前台下载、可续传
+    else { off.manualOffline = false; ttsOfflineEnsure(true); } // 默认在线：离线转后台静默下载
+  }, 1200);
+}
+
+// ---------- 引擎选择 ----------
+function ttsEngineLabel(e) {
+  if (e === 'system') return '🖥 系统语音·免流量';
+  if (e === 'online') return '📶 在线语音·需联网';
+  if (e === 'offline') return '💾 离线引擎·可断网';
+  return e;
+}
+function ttsPopulateEngineSelect() {
+  const sel = document.getElementById('ttsEngineSelect');
+  if (!sel) return;
+  const opts = [];
+  if (ttsHasSynth()) opts.push(['system', '🖥 系统语音（免流量）']);
+  opts.push(['online', '📶 在线语音（联网即用）']);
+  opts.push(['offline', '💾 离线引擎（可断网）']);
+  sel.innerHTML = opts.map(o => '<option value="' + o[0] + '">' + o[1] + '</option>').join('');
+  const cur = tts.engine || tts.enginePref || (ttsHasSynth() ? 'system' : 'online');
+  sel.value = cur;
+}
+function ttsOnEngineChange(eng) {
+  const wasPlaying = tts.playing;
+  const cur = tts.index;
+  tts.enginePref = eng;
+  try { localStorage.setItem('biquge_tts_engine', eng); } catch (e) {}
+  tts.speakToken++;
+  ttsEngineQuiet();
+  if (eng === 'system' && !ttsHasSynth()) {
+    showToast('当前环境无系统语音，请选在线或离线音源');
+    ttsPopulateEngineSelect();
+    return;
+  }
+  tts.engine = eng;
+  if (eng === 'offline') {
+    // 用户手动选离线：前台可见进度、快速下载（不放进后台），下载期间仍可翻书，且不擅自切到在线
+    off.manualOffline = true; off.fgRetries = 0; off.bgRetries = 0;
+    ttsUnlockAudio(); ttsOfflineEnsure(false);
+  } else if (eng === 'online') {
+    // 用户手动选在线：离线模型转后台静默下载，断网时再保底
+    off.manualOffline = false; ttsOfflineEnsure(true);
+  } else {
+    off.manualOffline = false;
+  }
+  ttsPopulateVoiceSelect();
+  if (wasPlaying) ttsStartChapter(cur); else ttsRefreshUI();
+}
+// 返回本次应用的引擎：优先用户手动选择；否则按浏览器能力给默认
+// 条件足够（有系统语音）→ 系统语音；条件不足（如微信/QQ 内置浏览器）→ 离线引擎
+// 是否处于 App 内置 WebView（QQ/微信/微博/抖音等，多为 X5/TBS 内核，无系统语音、大 WASM 易卡）
+function ttsIsRestrictedWebView() {
+  const ua = navigator.userAgent || '';
+  return /MicroMessenger|MQQBrowser|QQBrowser|QQ\/|QHBrowser|Weibo|Alipay|Douyin|aweme|ByteSDK|XWEB|TBS|MiuiBrowser/i.test(ua);
+}
+function ttsPickEngine() {
+  let pref = tts.enginePref;
+  if (pref === 'system' && !ttsHasSynth()) pref = null;
+  if (pref) return pref;
+  if (ttsHasSynth()) return 'system';
+  // 无系统语音时：App 内置内核默认走在线（已修复、即点即用、免下载），普通浏览器才默认离线
+  return ttsIsRestrictedWebView() ? 'online' : 'offline';
+}
+// 是否将默认使用离线引擎（口径与 ttsPickEngine 一致）
+function ttsDefaultIsOffline() { return ttsPickEngine() === 'offline'; }
+
+// ---------- 系统语音音色 ----------
+function ttsLoadVoices() {
+  if (!ttsHasSynth()) return;
+  let voices = [];
+  try { voices = window.speechSynthesis.getVoices() || []; } catch (e) { voices = []; }
+  voices.sort(function (a, b) {
+    const az = /^zh/i.test(a.lang) ? 0 : 1;
+    const bz = /^zh/i.test(b.lang) ? 0 : 1;
+    if (az !== bz) return az - bz;
+    return String(a.name).localeCompare(String(b.name));
+  });
+  ttsVoices = voices;
+  ttsPopulateVoiceSelect();
+}
+function ttsVoiceLabel(v) {
+  const lang = String(v.lang || '').replace('_', '-');
+  return '🎙 ' + v.name + '（' + lang + '）' + (v.localService ? '' : ' ·在线');
+}
+function ttsPopulateVoiceSelect() {
+  const sel = document.getElementById('ttsVoiceSelect');
+  if (!sel) return;
+  const eng = tts.engine || tts.enginePref || (ttsHasSynth() ? 'system' : 'online');
+  let html = '';
+  if (eng === 'offline') {
+    html = TTS_OFFLINE_VOICES.map(s =>
+      '<option value="off:' + s + '"' + (s === tts.offlineSid ? ' selected' : '') + '>离线音色 ' + (s + 1) + '</option>').join('');
+    sel.value = 'off:' + tts.offlineSid;
+  } else if (eng === 'online') {
+    const cloneTag = clone.hasRecording ? '🎤 我的声音（已录制）' : '🎤 录入我的声音（克隆）';
+    html = '<option value="online:baidu">在线标准女声</option>' +
+           '<option value="online:clone">' + cloneTag + '</option>';
+  } else {
+    if (ttsVoices.length === 0) { sel.innerHTML = '<option value="">未检测到语音包</option>'; return; }
+    const zh = ttsVoices.filter(v => /^zh/i.test(v.lang));
+    const other = ttsVoices.filter(v => !/^zh/i.test(v.lang));
+    if (zh.length) html += '<optgroup label="中文音色">' + zh.map(v =>
+      '<option value="' + escapeHtml(v.voiceURI) + '">' + escapeHtml(ttsVoiceLabel(v)) + '</option>').join('') + '</optgroup>';
+    if (other.length) html += '<optgroup label="其他音色">' + other.map(v =>
+      '<option value="' + escapeHtml(v.voiceURI) + '">' + escapeHtml(ttsVoiceLabel(v)) + '</option>').join('') + '</optgroup>';
+    let target = tts.voiceURI;
+    if (!target || !ttsVoices.some(v => v.voiceURI === target)) {
+      target = zh.length ? zh[0].voiceURI : ttsVoices[0].voiceURI;
+      tts.voiceURI = target;
+    }
+    sel.value = target;
+  }
+  sel.innerHTML = html;
+  if (eng === 'offline') sel.value = 'off:' + tts.offlineSid;
+  if (eng === 'online') sel.value = (tts.onlineVoice === 'clone') ? 'online:clone' : 'online:baidu';
+}
+function ttsGetVoice() {
+  if (!ttsVoices.length) ttsLoadVoices();
+  return ttsVoices.find(v => v.voiceURI === tts.voiceURI)
+      || ttsVoices.find(v => /^zh/i.test(v.lang))
+      || ttsVoices[0] || null;
+}
+function ttsOnVoiceChange(val) {
+  const eng = tts.engine;
+  if (eng === 'offline') {
+    if (String(val).indexOf('off:') === 0) {
+      tts.offlineSid = parseInt(val.slice(4), 10) || 0;
+      try { localStorage.setItem('biquge_tts_offline_sid', String(tts.offlineSid)); } catch (e) {}
+      if (tts.playing && !tts.paused) { tts.speakToken++; ttsEngineQuiet(); ttsSpeak(); }
+    }
+    return;
+  }
+  if (eng === 'online') {
+    if (val === 'online:clone') {
+      tts.onlineVoice = 'clone';
+      try { localStorage.setItem('biquge_tts_online_voice', 'clone'); } catch (e) {}
+      if (!clone.hasRecording) ttsOpenRecorder();
+      else if (tts.playing && !tts.paused) { tts.speakToken++; ttsEngineQuiet(); ttsSpeak(); }
+    } else {
+      tts.onlineVoice = 'baidu';
+      try { localStorage.setItem('biquge_tts_online_voice', 'baidu'); } catch (e) {}
+    }
+    return;
+  }
+  tts.voiceURI = val;
+  try { localStorage.setItem('biquge_tts_voice', val); } catch (e) {}
+  if (tts.playing && !tts.paused) {
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+    tts.speakToken++;
+    ttsSpeak();
+  } else {
+    ttsRefreshUI();
+  }
+}
+function ttsOnRateChange(val) {
+  const r = parseFloat(val);
+  if (isNaN(r) || r <= 0) return;
+  tts.rate = r;
+  try { localStorage.setItem('biquge_tts_rate', String(r)); } catch (e) {}
+  if (tts.playing && !tts.paused) {
+    tts.speakToken++;
+    ttsEngineQuiet();
+    ttsSpeak();
+  } else {
+    ttsRefreshUI();
+  }
+}
+
+function ttsCurrentParagraphs() {
+  const arr = generateChapterContent(currentBookId, currentChapterNum);
+  if (!Array.isArray(arr)) return [];
+  return arr.map(p => String(p == null ? '' : p).trim()).filter(Boolean);
+}
+
+// ---------- 会话控制 ----------
+function ttsStartChapter(fromIndex) {
+  const eng = ttsPickEngine();
+  if (!eng) { tts._resumeFrom = (typeof fromIndex === 'number') ? fromIndex : 0; return; }
+  const paras = ttsCurrentParagraphs();
+  if (!paras.length) { showToast('本章暂无可朗读内容'); return; }
+  tts.engine = eng;
+  tts.paragraphs = paras;
+  tts.bookId = currentBookId;
+  tts.chapterNum = currentChapterNum;
+  tts.index = (typeof fromIndex === 'number') ? Math.max(0, Math.min(fromIndex, paras.length - 1)) : 0;
+  tts.chapterEnded = false;
+  tts.playing = true;
+  tts.paused = false;
+  tts.waitingEngine = false;
+  tts.speakToken++;
+  ttsEngineQuiet();
+  if (eng === 'system') { try { window.speechSynthesis.cancel(); } catch (e) {} }
+  if (eng === 'offline') { ttsUnlockAudio(); ttsOfflineEnsure(true); }
+  // online:clone 由 cl 克隆引擎直接处理（本地 ZipVoice），无需回落
+  ttsPopulateEngineSelect();
+  ttsPopulateVoiceSelect();
+  ttsSpeak();
+  ttsRefreshUI();
+}
+function ttsStart() {
+  if (tts.playing) return;
+  ttsStartChapter(0);
+}
+
+// 统一发声调度
+function ttsStale(token, myIndex) {
+  return !tts.playing || tts.paused || token !== tts.speakToken || myIndex !== tts.index;
+}
+function ttsSpeak() {
+  if (!tts.playing || tts.paused) return;
+  if (tts.index >= tts.paragraphs.length) { ttsOnChapterEnd(); return; }
+  const text = tts.paragraphs[tts.index];
+  const myIndex = tts.index;
+  const token = tts.speakToken;
+  ttsHighlight(myIndex);
+  ttsRefreshUI();
+  const cb = {
+    end: function () {
+      if (ttsStale(token, myIndex)) return;
+      tts.index++;
+      ttsSpeak();
+    },
+    fail: function (msg) {
+      if (ttsStale(token, myIndex)) return;
+      ttsHandleEngineFail(msg);
+    }
+  };
+  if (tts.engine === 'system') sysSpeak(text, token, cb);
+  else if (tts.engine === 'online') { if (tts.onlineVoice === 'clone') clSpeak(text, token, cb); else onlineSpeak(text, token, cb); }
+  else offlineSpeak(text, token, cb);
+}
+
+// ---------- 引擎 A0：系统语音 ----------
+function sysSpeak(text, token, cb) {
+  if (!ttsHasSynth()) { cb.fail('无系统语音'); return; }
+  const startedAt = Date.now();
+  const u = new SpeechSynthesisUtterance(text);
+  const voice = ttsGetVoice();
+  if (voice) { try { u.voice = voice; } catch (e) {} u.lang = voice.lang || 'zh-CN'; }
+  else u.lang = 'zh-CN';
+  u.rate = tts.rate; u.pitch = 1; u.volume = 1;
+  u.onstart = function () { if (!ttsStale(token, tts.index)) ttsHighlight(tts.index); };
+  u.onend = function () {
+    if (ttsStale(token, tts.index)) return;
+    if (text.length >= 12 && Date.now() - startedAt < 250) {
+      cb.fail('语音未能正常发声，请检查系统语音包或改用在线/离线音源');
+      return;
+    }
+    cb.end();
+  };
+  u.onerror = function (e) {
+    if (ttsStale(token, tts.index)) return;
+    if (e && (e.error === 'interrupted' || e.error === 'canceled')) return;
+    cb.fail('系统语音启动失败' + (e && e.error ? '（' + e.error + '），可切换在线/离线音源' : ''));
+  };
+  ttsStartWatchdog();
+  try { window.speechSynthesis.speak(u); } catch (e) { cb.fail('系统语音启动失败：' + e.message); }
+}
+
+// ---------- 录入我的声音（克隆样本：录音/试听/本机保存；克隆合成待引擎接入后打通） ----------
+const clone = {
+  db: null, blob: null, mime: '', url: null, hasRecording: false, refText: '',
+  mr: null, stream: null, chunks: [], timer: null, seconds: 0, preview: null
+};
+const CLONE_DB = 'biquge_db', CLONE_STORE = 'kv', CLONE_KEY = 'my_voice', CLONE_AUDIO_STORE = 'clone_audio';
+function cloneOpenDB() {
+  return new Promise(function (res) {
+    if (clone.db) return res(clone.db);
+    if (!window.indexedDB) return res(null);
+    let req;
+    try { req = indexedDB.open(CLONE_DB, 2); } catch (e) { return res(null); }
+    req.onupgradeneeded = function (ev) {
+      const db = ev.target.result;
+      if (!db.objectStoreNames.contains(CLONE_STORE)) db.createObjectStore(CLONE_STORE);
+      if (!db.objectStoreNames.contains(CLONE_AUDIO_STORE)) db.createObjectStore(CLONE_AUDIO_STORE);
+    };
+    req.onsuccess = function () { clone.db = req.result; res(clone.db); };
+    req.onerror = function () { res(null); };
+  });
+}
+async function cloneLoad() {
+  const db = await cloneOpenDB(); if (!db) return;
+  await new Promise(function (res) {
+    try {
+      const tx = db.transaction(CLONE_STORE, 'readonly').objectStore(CLONE_STORE).get(CLONE_KEY);
+      tx.onsuccess = function () {
+        const rec = tx.result;
+        if (rec && rec.blob) { clone.blob = rec.blob; clone.mime = rec.mime || ''; clone.hasRecording = true; clone.refText = rec.refText || ''; clone.url = URL.createObjectURL(rec.blob); }
+        res();
+      };
+      tx.onerror = function () { res(); };
+    } catch (e) { res(); }
+  });
+}
+function clonePersist() {
+  return new Promise(function (res) {
+    cloneOpenDB().then(function (db) {
+      if (!db) return res(false);
+      try {
+        const tx = db.transaction(CLONE_STORE, 'readwrite').objectStore(CLONE_STORE)
+          .put({ blob: clone.blob, mime: clone.mime, refText: clone.refText, at: Date.now() }, CLONE_KEY);
+        tx.onsuccess = function () { res(true); }; tx.onerror = function () { res(false); };
+      } catch (e) { res(false); }
+    });
+  });
+}
+function cloneErase() {
+  return new Promise(function (res) {
+    cloneOpenDB().then(function (db) {
+      if (!db) return res();
+      try {
+        const tx = db.transaction(CLONE_STORE, 'readwrite').objectStore(CLONE_STORE).delete(CLONE_KEY);
+        tx.onsuccess = tx.onerror = function () { res(); };
+      } catch (e) { res(); }
+    });
+  });
+}
+function cloneSupported() {
+  return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder && window.indexedDB);
+}
+function ttsOpenRecorder() { ttsBuildRecorder(); const m = document.getElementById('ttsCloneMask'); if (m) m.classList.add('show'); cloneRenderState(); }
+function ttsCloseRecorder() { const m = document.getElementById('ttsCloneMask'); if (m) m.classList.remove('show'); cloneStopStream(); }
+function ttsBuildRecorder() {
+  const supported = cloneSupported();
+  ttsEl('ttsCloneMask', 'tts-help-mask',
+    '<div class="tts-help-card" style="max-width:420px;">' +
+      '<div class="tts-help-title">🎤 录入我的声音</div>' +
+      '<div class="clone-hint">用正常语速、清晰朗读一段约 <b>10～20 秒</b>的话（建议直接念一段小说正文），作为你的专属音色样本。录音<b>只保存在本机浏览器、不会上传</b>，模型也在本机运行。首次使用克隆会下载约 195MB 引擎（仅一次）。</div>' +
+      (supported ? '' : '<div class="clone-hint" style="color:#c0504d;">当前浏览器不支持网页录音（部分微信内置内核或旧系统）。请用系统浏览器（Chrome / Edge / Safari）打开本页录制，或更新微信。</div>') +
+      '<div class="clone-timer" id="cloneTimer">00:00</div>' +
+      '<div class="clone-status" id="cloneStatus">' + (clone.hasRecording ? '已保存一段录音，可试听或重录' : '尚未录制') + '</div>' +
+      '<div id="clonePreviewWrap"></div>' +
+      '<label style="display:block;text-align:left;font-size:12px;color:var(--text2,#666);margin:10px 2px 4px">这段录音你朗读的原文（克隆必需，逐字填写越准越像）</label>' +
+      '<textarea id="cloneRefText" rows="2" placeholder="请逐字输入刚才朗读的原话，例如：今天天气真好，我们一起去公园散步。" style="width:100%;box-sizing:border-box;padding:8px 10px;border-radius:10px;border:1px solid var(--border,#ddd);background:var(--bg,#fff);color:var(--text,#222);font-size:13px;resize:none"></textarea>' +
+      '<div class="clone-btns">' +
+        '<button class="clone-btn primary" id="cloneRecBtn" onclick="cloneToggleRec()">● 开始录音</button>' +
+        '<button class="clone-btn" id="clonePlayBtn" onclick="clonePreviewPlay()" disabled>▶ 试听</button>' +
+        '<button class="clone-btn" id="cloneSaveBtn" onclick="cloneSaveRec()" disabled>💾 保存</button>' +
+        '<button class="clone-btn danger" id="cloneDelBtn" onclick="cloneDeleteRec()">删除</button>' +
+        '<button class="clone-btn" onclick="ttsCloseRecorder()">关闭</button>' +
+      '</div>' +
+      '<div class="clone-saved-tip" id="cloneSavedTip"></div>' +
+    '</div>');
+  const mask = document.getElementById('ttsCloneMask');
+  mask.onclick = function (e) { if (e.target === mask) ttsCloseRecorder(); };
+  if (!supported) { const b = document.getElementById('cloneRecBtn'); if (b) b.disabled = true; }
+}
+function cloneFmt(s) { s = Math.max(0, Math.floor(s)); return ('0' + Math.floor(s / 60)).slice(-2) + ':' + ('0' + (s % 60)).slice(-2); }
+function cloneSetStatus(txt, isRec) { const el = document.getElementById('cloneStatus'); if (el) { el.textContent = txt; el.className = 'clone-status' + (isRec ? ' rec' : ''); } }
+function cloneRenderState() {
+  const play = document.getElementById('clonePlayBtn'), save = document.getElementById('cloneSaveBtn'),
+        del = document.getElementById('cloneDelBtn'), tip = document.getElementById('cloneSavedTip'),
+        wrap = document.getElementById('clonePreviewWrap');
+  if (play) play.disabled = !clone.blob;
+  if (save) save.disabled = !clone.blob;
+  if (del) del.disabled = !clone.hasRecording;
+  if (tip) tip.textContent = clone.hasRecording ? '本机已保存你的声音样本，音色选「我的声音」即可用克隆朗读' : '';
+  { const rt = document.getElementById('cloneRefText'); if (rt && !rt.value) rt.value = clone.refText || ''; }
+  if (wrap && clone.url) wrap.innerHTML = '<audio class="clone-audio" controls src="' + clone.url + '"></audio>';
+}
+function cloneStopStream() {
+  if (clone.timer) { clearInterval(clone.timer); clone.timer = null; }
+  try { if (clone.mr && clone.mr.state !== 'inactive') clone.mr.stop(); } catch (e) {}
+  try { (clone.stream || { getTracks: () => [] }).getTracks().forEach(t => t.stop()); } catch (e) {}
+  clone.stream = null;
+}
+async function cloneToggleRec() {
+  if (clone.mr && clone.mr.state === 'recording') { cloneStopRec(); return; }
+  try {
+    clone.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    let mime = '';
+    ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].forEach(function (c) {
+      if (!mime && window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(c)) mime = c;
+    });
+    clone.chunks = []; clone.seconds = 0;
+    clone.mr = mime ? new MediaRecorder(clone.stream, { mimeType: mime }) : new MediaRecorder(clone.stream);
+    clone.mime = clone.mr.mimeType || mime || 'audio/webm';
+    clone.mr.ondataavailable = function (e) { if (e.data && e.data.size > 0) clone.chunks.push(e.data); };
+    clone.mr.onstop = function () {
+      clone.blob = new Blob(clone.chunks, { type: clone.mime || 'audio/webm' });
+      if (clone.url) URL.revokeObjectURL(clone.url);
+      clone.url = URL.createObjectURL(clone.blob);
+      cloneSetStatus('录制完成（' + cloneFmt(clone.seconds) + '），可试听后保存', false);
+      cloneRenderState();
+    };
+    clone.mr.start(250);
+    clone.timer = setInterval(function () {
+      clone.seconds += 0.25; const t = document.getElementById('cloneTimer'); if (t) t.textContent = cloneFmt(clone.seconds);
+    }, 250);
+    const btn = document.getElementById('cloneRecBtn');
+    if (btn) { btn.textContent = '■ 停止'; btn.classList.remove('primary'); }
+    cloneSetStatus('正在录音…再次点击停止', true);
+  } catch (err) {
+    cloneSetStatus('无法使用麦克风：' + (err && err.message ? err.message : '权限被拒绝') + '（请允许麦克风权限）', false);
+  }
+}
+function cloneStopRec() {
+  const btn = document.getElementById('cloneRecBtn');
+  try { if (clone.mr) clone.mr.stop(); } catch (e) {}
+  cloneStopStream();
+  if (btn) { btn.textContent = '● 重新录制'; btn.classList.add('primary'); }
+  const t = document.getElementById('cloneTimer'); if (t) t.textContent = cloneFmt(clone.seconds);
+}
+function clonePreviewPlay() { if (!clone.url) return; if (clone.preview) { try { clone.preview.pause(); } catch (e) {} } clone.preview = new Audio(clone.url); clone.preview.play().catch(function () {}); }
+async function cloneSaveRec() {
+  if (!clone.blob) { cloneSetStatus('请先录制', false); return; }
+  const rtEl = document.getElementById('cloneRefText');
+  const refText = rtEl ? rtEl.value.trim() : '';
+  if (refText.length < 2) { cloneSetStatus('请填写这段录音对应的原文（克隆必需）', false); return; }
+  clone.refText = refText;
+  cl.refPcm = null; cl.refKey = '';
+  const ok = await clonePersist();
+  clone.hasRecording = ok;
+  cloneSetStatus(ok ? '已保存到本机，音色选「我的声音」即可克隆朗读' : '保存失败：浏览器存储不可用', false);
+  ttsPopulateVoiceSelect();
+  if (ok) showToast('声音样本已保存在本机');
+}
+async function cloneDeleteRec() {
+  await cloneErase();
+  clone.blob = null; clone.hasRecording = false; clone.refText = '';
+  cl.refPcm = null; cl.refKey = '';
+  if (clone.url) { URL.revokeObjectURL(clone.url); clone.url = null; }
+  cloneSetStatus('尚未录制', false);
+  const t = document.getElementById('cloneTimer'); if (t) t.textContent = '00:00';
+  const wrap = document.getElementById('clonePreviewWrap'); if (wrap) wrap.innerHTML = '';
+  tts.onlineVoice = 'baidu'; try { localStorage.setItem('biquge_tts_online_voice', 'baidu'); } catch (e) {}
+  ttsPopulateVoiceSelect(); cloneRenderState();
+  showToast('已删除录音样本');
+}
+
+// ---------- 引擎 A：百度在线 TTS ----------
+const online = { audio: null, sentences: [], si: 0, retry: 0, watchdog: null };
+function onlineClearDog() { if (online.watchdog) { clearTimeout(online.watchdog); online.watchdog = null; } }
+function onlineSplit(text) {
+  const out = [];
+  const LIMIT = 150;
+  // 先按强标点断句，保留分隔符
+  const parts = String(text).split(/(?<=[。！？!?\n])/);
+  for (let p of parts) {
+    p = p.trim();
+    if (!p) continue;
+    if (p.length <= LIMIT) { out.push(p); continue; }
+    // 过长再按弱标点切
+    const subs = p.split(/(?<=[，；、,;：:])/);
+    let buf = '';
+    for (let s of subs) {
+      if ((buf + s).length <= LIMIT) buf += s;
+      else { if (buf) out.push(buf); if (s.length <= LIMIT) buf = s; else { while (s.length) { out.push(s.slice(0, LIMIT)); s = s.slice(LIMIT); } } buf = s; }
+    }
+    if (buf) out.push(buf);
+  }
+  return out.length ? out : [String(text)];
+}
+function onlineSpd() {
+  const r = tts.rate;
+  if (r <= 0.85) return 2;
+  if (r <= 1.15) return 3;
+  if (r <= 1.5) return 4;
+  return 5;
+}
+function onlineSpeak(text, token, cb) {
+  online.sentences = onlineSplit(text);
+  online.si = 0; online.retry = 0;
+  onlinePlayNext(token, cb);
+}
+function onlinePlayNext(token, cb) {
+  if (ttsStale(token, tts.index)) return;
+  onlineClearDog();
+  if (online.si >= online.sentences.length) { cb.end(); return; }
+  const s = online.sentences[online.si];
+  const url = 'https://fanyi.baidu.com/gettts?lan=zh&spd=' + onlineSpd() + '&source=web&text=' + encodeURIComponent(s);
+  if (!online.audio) online.audio = new Audio();
+  const a = online.audio;
+  // 关键：媒体请求不带 Referer，否则百度 gettts 对第三方来源返回空(手机流量/微信内同样适用)；老内核不支持该属性则由 <meta name=referrer> 兜底
+  try { a.referrerPolicy = 'no-referrer'; } catch (e) {}
+  let advanced = false;
+  const advance = function () {
+    if (advanced || ttsStale(token, tts.index)) return;
+    advanced = true; onlineClearDog(); online.si++; online.retry = 0; onlinePlayNext(token, cb);
+  };
+  const retryOrFail = function (why) {
+    if (advanced || ttsStale(token, tts.index)) return;
+    if (online.retry < 2) {
+      online.retry++;
+      onlineClearDog();
+      online.watchdog = setTimeout(function () { onlinePlayNext(token, cb); }, 400);
+    } else {
+      onlineClearDog(); cb.fail(why || '在线语音获取失败（网络受限？），可切换离线引擎');
+    }
+  };
+  // 看门狗：15 秒内既未播完也未报错，判定卡死并重试（避免弱网 stalled 永久挂起）
+  online.watchdog = setTimeout(function () {
+    try { a.pause(); } catch (e) {}
+    retryOrFail('在线语音加载超时，已尝试切换');
+  }, 15000);
+  a.onended = advance;
+  a.onerror = function () { retryOrFail('在线语音获取失败（网络受限？），可切换离线引擎'); };
+  try {
+    a.src = url;
+    const p = a.play();
+    if (p && p.catch) p.catch(function (err) {
+      // 无用户手势等场景：交给看门狗/重试，不立即判死
+      if (err && err.name === 'NotAllowedError') { return; }
+      retryOrFail('在线语音播放被阻止，请重试或切换离线引擎');
+    });
+  } catch (e) { retryOrFail('在线语音异常：' + e.message); }
+}
+function onlinePause() { onlineClearDog(); try { online.audio && online.audio.pause(); } catch (e) {} }
+function onlineResume() { try { if (online.audio) { const p = online.audio.play(); if (p && p.catch) p.catch(function(){}); } } catch (e) {} }
+function onlineStop() {
+  onlineClearDog();
+  try {
+    if (online.audio) {
+      online.audio.onended = null; online.audio.onerror = null;
+      online.audio.pause(); online.audio.removeAttribute('src');
+    }
+  } catch (e) {}
+  online.sentences = []; online.si = 0; online.retry = 0;
+}
+
+// ---------- 引擎 B：sherpa-onnx WASM 离线 TTS ----------
+const off = { worker: null, state: 'idle', numSpeakers: 174, actx: null, source: null,
+              lastReq: 0, manualStop: false, pendingWhenReady: false,
+              wdTimer: null, lastPct: 0, lastPctAt: 0, stalledOnce: false,
+              silent: false, bgRetries: 0, manualOffline: false, fgRetries: 0 };
+// 离线加载看门狗，分三种场景：
+//  1) 后台静默预载（选在线时偷跑）：给足慢网络时间，卡住静默重试、不打扰
+//  2) 用户手动选离线（前台、可见进度、可翻书）：给更长时间，卡住自动“断点续传”，不擅自切到在线
+//  3) 播放中等待引擎（前台）：卡住要快速回退在线，保证能听到
+const OFF_STALL_MS = 25000;      // 场景3：25s 无进展即兜底
+const OFF_BG_STALL_MS = 70000;   // 场景1：后台 70s
+const OFF_MANUAL_STALL_MS = 90000; // 场景2：用户主动选离线，90s 无进展才续传
+function offIsBackground() { return off.silent && !tts.playing && !tts.waitingEngine; }
+function offClearWatchdog() { if (off.wdTimer) { clearInterval(off.wdTimer); off.wdTimer = null; } }
+function offKickWatchdog(pct) {
+  if (typeof pct === 'number' && pct >= off.lastPct) { off.lastPct = pct; off.lastPctAt = Date.now(); }
+}
+// 终止当前 worker 并退避后按指定方式重新加载（已下载分片在 SW 缓存中，重试即断点续传）
+function offRetryLoad(silent, delay) {
+  try { off.worker && off.worker.terminate(); } catch (e) {}
+  off.worker = null; offClearWatchdog(); off.state = 'loading';
+  setTimeout(function () { try { ttsOfflineEnsure(silent); } catch (e) {} }, delay || 4000);
+}
+// 后台静默预载失败/停滞：不打扰用户，自动重试，最多 2 次
+function offRetryBackground() {
+  if (off.bgRetries >= 2) { try { off.worker && off.worker.terminate(); } catch (e) {} off.worker = null; off.state = 'idle'; return; }
+  off.bgRetries++;
+  offRetryLoad(true, 5000);
+}
+function offStartWatchdog() {
+  offClearWatchdog();
+  off.lastPct = 0; off.lastPctAt = Date.now();
+  off.wdTimer = setInterval(function () {
+    if (off.state !== 'loading') { offClearWatchdog(); return; }
+    const bg = offIsBackground();
+    const manual = !bg && off.manualOffline; // 用户主动选离线、前台下载
+    const lim = bg ? OFF_BG_STALL_MS : (manual ? OFF_MANUAL_STALL_MS : OFF_STALL_MS);
+    if (Date.now() - off.lastPctAt < lim) return;
+    offClearWatchdog();
+    if (bg) { offRetryBackground(); return; } // 场景1：悄悄续传，不打断在线听书
+    if (manual) {                             // 场景2：尊重用户选择，不切在线，断点续传继续下
+      if (off.fgRetries < 2) {
+        off.fgRetries++;
+        showToast('离线模型下载较慢，正在断点续传…（可正常翻书）');
+        ttsUpdateLoadBar(off.lastPct || 1, '继续下载离线模型…');
+        offRetryLoad(false, 2000);
+      } else {
+        try { off.worker && off.worker.terminate(); } catch (e) {}
+        off.worker = null; off.state = 'error'; ttsHideLoadBar();
+        showToast('离线模型下载受阻，可在网络好时再点离线，或暂时改用在线语音（未替你切换）');
+      }
+      return;
+    }
+    // 场景3：播放中等待，判定卡死，终止并回退在线
+    try { off.worker && off.worker.terminate(); } catch (e) {}
+    off.worker = null; off.state = 'error';
+    ttsHideLoadBar();
+    const msg = '离线引擎在此浏览器加载过慢（常见于 QQ/微信内置内核）';
+    if (tts.playing || tts.waitingEngine) {
+      tts.waitingEngine = false;
+      ttsHandleEngineFail(msg + '，已切换在线语音续读');
+    } else {
+      showToast(msg + '，建议改用在线语音');
+    }
+  }, 3000);
+}
+function ttsUnlockAudio() {
+  try {
+    if (!off.actx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) off.actx = new AC();
+    }
+    if (off.actx && off.actx.state === 'suspended') off.actx.resume();
+  } catch (e) {}
+}
+function ttsOfflineEnsure(silent) {
+  off.silent = !!silent; // 无条件先更新：下载过程中手动切前台/后台能立即生效
+  if (off.worker) { try { off.worker.postMessage({ type: 'load' }); } catch (e) {} if (off.state==='ready'&&!silent) ttsHideLoadBar(); return; }
+  off.state = 'loading';
+  try {
+    off.worker = new Worker(ttsBase() + 'biquge-tts.worker.js');
+  } catch (e) {
+    off.state = 'error';
+    if (offIsBackground()) offRetryBackground(); else showToast('离线引擎加载失败：' + e.message);
+    return;
+  }
+  if (!silent) ttsUpdateLoadBar(1, '正在加载离线语音引擎…');
+  offStartWatchdog();
+  off.worker.onmessage = function (e) {
+    const d = e.data || {};
+    if (d.type === 'progress') {
+      offKickWatchdog(d.percent);
+      // 后台静默预载不弹加载条，避免打断前台在线听书
+      if (!silent) ttsUpdateLoadBar(d.percent || 1, d.msg || '加载中…');
+    } else if (d.type === 'ready') {
+      offClearWatchdog();
+      off.bgRetries = 0; off.fgRetries = 0;
+      off.state = 'ready'; off.numSpeakers = d.numSpeakers || 174;
+      ttsHideLoadBar();
+      if (!silent) showToast('离线语音引擎已就绪');
+      if (tts.waitingEngine || off.pendingWhenReady) {
+        off.pendingWhenReady = false; tts.waitingEngine = false;
+        if (tts.playing) { tts.speakToken++; ttsSpeak(); }
+      }
+    } else if (d.type === 'result') {
+      offPlayResult(d);
+    } else if (d.type === 'error') {
+      offClearWatchdog();
+      off.state = 'error';
+      try { off.worker && off.worker.terminate(); } catch (x) {}
+      off.worker = null;
+      ttsHideLoadBar();
+      if (tts.playing || tts.waitingEngine) { tts.waitingEngine = false; ttsHandleEngineFail(d.message || '离线引擎异常'); }
+      else if (off.silent) { offRetryBackground(); }                 // 后台静默出错：悄悄重试，不打扰
+      else if (off.manualOffline && off.fgRetries < 2) { off.fgRetries++; offRetryLoad(false, 2000); } // 主动选离线：续传，不切走
+      else showToast(d.message || '离线引擎异常');
+    }
+  };
+  off.worker.onerror = function () {
+    offClearWatchdog();
+    off.state = 'error';
+    try { off.worker && off.worker.terminate(); } catch (e) {}
+    off.worker = null;
+    ttsHideLoadBar();
+    if (tts.playing || tts.waitingEngine) { tts.waitingEngine = false; ttsHandleEngineFail('离线引擎脚本加载失败'); }
+    else if (off.silent) { offRetryBackground(); } // 后台静默出错：悄悄重试
+    else if (off.manualOffline && off.fgRetries < 2) { off.fgRetries++; offRetryLoad(false, 2000); } // 主动选离线：续传
+  };
+  off.worker.postMessage({ type: 'load' });
+}
+function offlineSpeak(text, token, cb) {
+  if (off.state !== 'ready') {
+    tts.waitingEngine = true;
+    ttsUnlockAudio();
+    ttsOfflineEnsure(false);
+    ttsUpdateLoadBar(off.state === 'loading' ? 5 : 1, '离线引擎首次加载中，加载后自动开始…');
+    off._cb = cb; off._token = token;
+    return; // 就绪后 onmessage 会重新 ttsSpeak
+  }
+  const reqId = ++off.lastReq;
+  off.manualStop = false;
+  off._cb = cb; off._token = token; off._req = reqId;
+  off.worker.postMessage({ type: 'gen', reqId: reqId, text: text, sid: tts.offlineSid, speed: tts.rate });
+}
+function offPlayResult(d) {
+  if (d.reqId !== off.lastReq) return;
+  const token = off._token, cb = off._cb;
+  if (ttsStale(token, tts.index)) return;
+  try {
+    ttsUnlockAudio();
+    const actx = off.actx;
+    if (!actx) { cb.fail('浏览器不支持 WebAudio'); return; }
+    const samples = d.samples;
+    const buf = actx.createBuffer(1, samples.length, d.sampleRate);
+    buf.getChannelData(0).set(samples);
+    const src = actx.createBufferSource();
+    src.buffer = buf; src.connect(actx.destination);
+    off.source = src;
+    src.onended = function () {
+      if (off.manualStop) return;
+      if (cb) cb.end();
+    };
+    actx.resume().then(function () { src.start(); }).catch(function () { if (cb) cb.fail('离线音频播放失败'); });
+  } catch (e) {
+    if (cb) cb.fail('离线音频处理失败：' + e.message);
+  }
+}
+function offPause() { try { off.actx && off.actx.suspend(); } catch (e) {} }
+function offResume() {
+  try {
+    if (off.actx) {
+      off.actx.resume();
+      if (!off.source && tts.playing && !tts.paused) ttsSpeak();
+    }
+  } catch (e) {}
+}
+function offStop() {
+  try {
+    off.manualStop = true;
+    if (off.source) { try { off.source.onended = null; off.source.stop(); } catch (e) {} off.source = null; }
+  } catch (e) {}
+}
+// ---------- 引擎 C：我的声音克隆（本地 ZipVoice WASM；后台预生成 + 本机缓存播放） ----------
+// 说明：本地神经克隆单句耗时数倍于实时，故采用“后台逐段预生成、结果存 IndexedDB，
+// 播放优先命中缓存”的方案；首次需下载约 195MB 模型并由 Cache Storage 缓存，仅一次。
+const cl = {
+  worker: null, state: 'idle', actx: null, source: null,
+  refPcm: null, refText: '', refKey: '',
+  lastReq: 0, manualStop: false, busy: false,
+  queue: [], jobMap: new Map()
+};
+function clAudioCtx() {
+  if (!cl.actx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) cl.actx = new AC(); }
+  try { if (cl.actx && cl.actx.state === 'suspended') cl.actx.resume(); } catch (e) {}
+  return cl.actx;
+}
+function clHash(s) {
+  let h = 2166136261; s = String(s);
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return ('00000000' + (h >>> 0).toString(16)).slice(-8);
+}
+function clAudioKey(text) { return clHash([cl.refKey, text, tts.rate].join('|')); }
+function clIDB(mode, fn) {
+  return cloneOpenDB().then(function (db) {
+    return new Promise(function (res) {
+      if (!db) return res(null);
+      try {
+        const tx = db.transaction(CLONE_AUDIO_STORE, mode), st = tx.objectStore(CLONE_AUDIO_STORE), rq = fn(st);
+        if (rq && rq.onsuccess !== undefined) { rq.onsuccess = function () { res(rq.result); }; rq.onerror = function () { res(null); }; }
+        else { tx.oncomplete = function () { res(true); }; tx.onerror = function () { res(null); }; }
+      } catch (e) { res(null); }
+    });
+  });
+}
+function clCacheGet(key) { return clIDB('readonly', function (st) { return st.get(key); }); }
+function clCachePut(key, val) { return clIDB('readwrite', function (st) { return st.put(val, key); }); }
+function clI16ToF32(i16) { const f = new Float32Array(i16.length); for (let i = 0; i < i16.length; i++) f[i] = i16[i] / 32768; return f; }
+
+// 把录制的 webm/mp4 blob 解码并线性重采样为 24kHz 单声道 PCM（ZipVoice 要求）
+async function clBuildRef() {
+  if (!clone.blob) throw new Error('尚未录制声音样本');
+  const actx = clAudioCtx();
+  const ab = await clone.blob.arrayBuffer();
+  const decoded = await actx.decodeAudioData(ab);
+  const c0 = decoded.getChannelData(0);
+  let mono;
+  if (decoded.numberOfChannels > 1) {
+    const c1 = decoded.getChannelData(1); mono = new Float32Array(c0.length);
+    for (let i = 0; i < c0.length; i++) mono[i] = (c0[i] + c1[i]) * 0.5;
+  } else mono = c0;
+  const TARGET = 24000, ratio = decoded.sampleRate / TARGET, outLen = Math.max(1, Math.floor(mono.length / ratio));
+  const out = new Float32Array(outLen);
+  for (let i = 0; i < outLen; i++) {
+    const pos = i * ratio, i0 = Math.floor(pos), i1 = Math.min(mono.length - 1, i0 + 1), f = pos - i0;
+    out[i] = mono[i0] * (1 - f) + mono[i1] * f;
+  }
+  cl.refPcm = out;
+  cl.refText = (clone.refText || '').trim();
+  cl.refKey = clHash(clone.blob.size + '|' + (clone.mime || '') + '|' + cl.refText);
+  return out;
+}
+
+function clEnsure() {
+  if (cl.worker) { if (cl.state === 'idle' || cl.state === 'error') { cl.state = 'loading'; cl.worker.postMessage({ type: 'load', dir: 'zv' }); } return; }
+  cl.state = 'loading';
+  try { cl.worker = new Worker(ttsBase() + 'biquge-clone.worker.js'); }
+  catch (e) { cl.state = 'error'; showToast('克隆引擎加载失败：' + e.message); return; }
+  cl.worker.onmessage = clOnWorkerMsg;
+  cl.worker.onerror = function () {
+    cl.state = 'error'; cl.busy = false; ttsHideLoadBar();
+    if (tts.playing) ttsHandleEngineFail('克隆引擎脚本加载失败');
+  };
+  ttsUpdateLoadBar(1, '正在加载「我的声音」引擎…');
+  cl.worker.postMessage({ type: 'load', dir: 'zv' });
+}
+function clOnWorkerMsg(e) {
+  const d = e.data || {};
+  if (d.type === 'progress') {
+    ttsUpdateLoadBar(d.percent != null ? d.percent : 1, d.msg || '准备中…');
+  } else if (d.type === 'ready') {
+    cl.state = 'ready'; ttsHideLoadBar();
+    if (tts.playing) { tts.speakToken++; ttsSpeak(); }
+  } else if (d.type === 'result') {
+    cl.busy = false;
+    const job = cl.jobMap.get(d.reqId);
+    if (job) {
+      const samples = d.samples;
+      const i16 = new Int16Array(samples.length);
+      for (let i = 0; i < samples.length; i++) { let x = Math.max(-1, Math.min(1, samples[i])); i16[i] = x < 0 ? x * 0x8000 : x * 0x7fff; }
+      clCachePut(job.key, { sr: d.sampleRate, pcm: i16 });
+      if (job.kind === 'play') clPlaySamples(samples, d.sampleRate, job);
+      cl.jobMap.delete(d.reqId);
+    }
+    clPump();
+  } else if (d.type === 'error') {
+    cl.busy = false;
+    const job = d.reqId != null ? cl.jobMap.get(d.reqId) : null;
+    if (job) { cl.jobMap.delete(d.reqId); if (job.kind === 'play' && job.cb) job.cb.fail(d.message || '克隆合成失败'); clPump(); }
+    else { cl.state = 'error'; ttsHideLoadBar(); if (tts.playing) ttsHandleEngineFail(d.message || '克隆引擎异常'); }
+  }
+}
+function clEnqueue(text, key, kind, cb, token, front) {
+  for (const j of cl.jobMap.values()) if (j.key === key && j.kind === kind) return;
+  const reqId = ++cl.lastReq;
+  cl.jobMap.set(reqId, { reqId, text, key, kind, cb, token });
+  const job = { reqId, key, kind, front };
+  if (front) cl.queue.unshift(job); else cl.queue.push(job);
+  clPump();
+}
+function clPump() {
+  if (cl.busy || cl.state !== 'ready' || !cl.queue.length || !cl.refPcm) return;
+  // 新播放任务到来时，丢弃尚未开始的旧播放任务
+  const job = cl.queue.shift();
+  const meta = cl.jobMap.get(job.reqId);
+  if (!meta) { clPump(); return; }
+  cl.busy = true;
+  // 参考 PCM 需复用，不能 transfer，结构化克隆拷贝即可
+  cl.worker.postMessage({ type: 'gen', reqId: job.reqId, text: meta.text, ref: cl.refPcm, refSr: 24000, refText: cl.refText, speed: tts.rate });
+}
+function clPlaySamples(samples, sr, job) {
+  if (job.kind !== 'play') return;
+  if (ttsStale(job.token, tts.index)) return;
+  const actx = clAudioCtx();
+  try {
+    const buf = actx.createBuffer(1, samples.length, sr);
+    buf.getChannelData(0).set(samples);
+    const src = actx.createBufferSource();
+    src.buffer = buf; src.connect(actx.destination); cl.source = src;
+    src.onended = function () { if (cl.manualStop) return; if (job.cb) job.cb.end(); };
+    actx.resume().then(function () { src.start(); }).catch(function () { if (job.cb) job.cb.fail('克隆音频播放失败'); });
+  } catch (e) { if (job.cb) job.cb.fail('克隆音频处理失败：' + e.message); }
+}
+async function clSchedulePrewarm() {
+  if (cl.state !== 'ready' || !cl.refPcm) return;
+  const LOOK = 3;
+  for (let k = 1; k <= LOOK; k++) {
+    const idx = tts.index + k;
+    if (idx >= tts.paragraphs.length) break;
+    const text = tts.paragraphs[idx], key = clAudioKey(text);
+    let dup = false; for (const j of cl.jobMap.values()) if (j.key === key) { dup = true; break; }
+    if (dup) continue;
+    const hit = await clCacheGet(key);
+    if (hit) continue;
+    clEnqueue(text, key, 'prewarm', null, null, false);
+  }
+}
+async function clSpeak(text, token, cb) {
+  if (!clone.hasRecording || !clone.blob) { ttsOpenRecorder(); if (cb) cb.fail('请先录入一段你的声音'); return; }
+  clAudioCtx();
+  cl.manualStop = false;
+  if (cl.state !== 'ready') {
+    tts.waitingEngine = true;
+    clEnsure();
+    ttsUpdateLoadBar(3, '「我的声音」首次需下载约 195MB 模型（仅一次，之后离线可用），正在准备…');
+    return; // ready 后 onmessage 会重新 ttsSpeak
+  }
+  if (!cl.refPcm) { try { await clBuildRef(); } catch (err) { if (cb) cb.fail('参考音频处理失败：' + err.message); return; } }
+  const key = clAudioKey(text);
+  const cached = await clCacheGet(key);
+  if (ttsStale(token, tts.index)) return;
+  if (cached && cached.pcm) {
+    clPlaySamples(clI16ToF32(cached.pcm), cached.sr, { kind: 'play', token, cb, key });
+    clSchedulePrewarm();
+    return;
+  }
+  // 丢弃排队中的旧播放任务，当前段插队
+  cl.queue = cl.queue.filter(function (j) { if (j.kind === 'play') { cl.jobMap.delete(j.reqId); return false; } return true; });
+  showToast('正在用你的声音生成第 ' + (tts.index + 1) + ' 段，首次较慢，后续会自动缓存');
+  clEnqueue(text, key, 'play', cb, token, true);
+  clSchedulePrewarm();
+}
+function clStop() {
+  try {
+    cl.manualStop = true;
+    if (cl.source) { try { cl.source.onended = null; cl.source.stop(); } catch (e) {} cl.source = null; }
+  } catch (e) {}
+  cl.queue = [];
+}
+function clPause() { try { cl.actx && cl.actx.suspend(); } catch (e) {} }
+function clResume() {
+  try { if (cl.actx) { cl.actx.resume(); if (!cl.source && tts.playing && !tts.paused) ttsSpeak(); } } catch (e) {}
+}
+function clIsActive() { return tts.engine === 'online' && tts.onlineVoice === 'clone'; }
+
+
+
+// ---------- 引擎统一：暂停/停止/回退 ----------
+function ttsEngineQuiet() {
+  // 停止当前发声体但不销毁会话状态（用于跳段/换音色/换引擎的即时中断）
+  try { if (tts.engine === 'system' && window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+  if (tts.engine === 'online') { onlineStop(); clStop(); }
+  if (tts.engine === 'offline') offStop();
+  ttsStopWatchdog();
+}
+function ttsOnChapterEnd() {
+  tts.chapterEnded = true;
+  const book = getBookById(currentBookId);
+  if (book && currentChapterNum < book.chapters) {
+    nextChapter();
+  } else {
+    ttsStop();
+    showToast('🎧 本书已听完');
+  }
+}
+function ttsToggle() {
+  if (!tts.playing) { ttsStart(); return; }
+  if (tts.paused) {
+    tts.paused = false;
+    if (tts.engine === 'system') {
+      try { window.speechSynthesis.resume(); } catch (e) {}
+      ttsStartWatchdog();
+    } else if (tts.engine === 'online') { if (tts.onlineVoice === 'clone') clResume(); else onlineResume(); }
+    else offResume();
+  } else {
+    tts.paused = true;
+    tts.speakToken++;
+    if (tts.engine === 'system') { try { window.speechSynthesis.pause(); } catch (e) {} }
+    else if (tts.engine === 'online') { if (tts.onlineVoice === 'clone') clPause(); else onlinePause(); }
+    else offPause();
+    ttsStopWatchdog();
+  }
+  ttsRefreshUI();
+}
+function ttsStop() {
+  tts.speakToken++;
+  try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+  onlineStop(); clStop();
+  offStop();
+  tts.playing = false;
+  tts.paused = false;
+  tts.index = 0;
+  tts.chapterEnded = false;
+  tts.waitingEngine = false;
+  tts.paragraphs = [];
+  ttsStopWatchdog();
+  ttsClearHighlight();
+  ttsRefreshUI();
+}
+function ttsFail(msg) { ttsStop(); if (msg) showToast(msg); }
+// 引擎故障时互为保底：在线失败→离线（若就绪）；离线失败→在线（若联网）
+function ttsHandleEngineFail(msg) {
+  const cur = tts.index;
+  if (tts.engine === 'online' && !tts.fbOffline && off.state === 'ready') {
+    tts.fbOffline = true;
+    showToast('在线语音异常，已切换离线引擎续读');
+    tts.engine = 'offline'; tts.enginePref = 'offline';
+    try { localStorage.setItem('biquge_tts_engine', 'offline'); } catch (e) {}
+    ttsPopulateEngineSelect(); ttsPopulateVoiceSelect();
+    ttsStartChapter(cur);
+    return;
+  }
+  if (tts.engine === 'offline' && !tts.fbOnline && navigator.onLine !== false) {
+    tts.fbOnline = true;
+    showToast('离线引擎异常，已切换在线语音续读');
+    tts.engine = 'online'; tts.enginePref = 'online';
+    try { localStorage.setItem('biquge_tts_engine', 'online'); } catch (e) {}
+    ttsPopulateEngineSelect(); ttsPopulateVoiceSelect();
+    ttsStartChapter(cur);
+    return;
+  }
+  ttsFail(msg || '语音朗读失败，可尝试切换音源');
+}
+function ttsJumpPara(delta) {
+  if (!tts.playing) { ttsStart(); return; }
+  const next = tts.index + delta;
+  if (next < 0) { showToast('已经是本章第一段'); return; }
+  tts.speakToken++;
+  ttsEngineQuiet();
+  tts.paused = false;
+  tts.index = next;
+  ttsSpeak();
+}
+// 绝对跳转到指定段落（点击正文段落用），idx 为过滤空段后的朗读序号
+function ttsJumpTo(idx) {
+  if (!tts.playing) return false;
+  if (typeof idx !== 'number' || isNaN(idx)) return false;
+  if (idx < 0 || idx >= tts.paragraphs.length) return false;
+  tts.speakToken++;
+  ttsEngineQuiet();
+  tts.paused = false;
+  tts.waitingEngine = false;
+  tts.index = idx;
+  ttsSpeak();
+  return true;
+}
+// 手机：选中文字后轻点屏幕任意处即取消选中（QQ/微信 X5 内点击不会自动收起选区，需手动 removeAllRanges）
+// 注册在“点段落朗读”之前；命中取消时拦截本次轻点，避免同时触发朗读跳转或工具栏显隐
+function ttsBindTapToClearSelection() {
+  let startHasSel = false, sx = 0, sy = 0, moved = false;
+  function selActive() {
+    const s = window.getSelection();
+    return !!(s && !s.isCollapsed && s.toString().length > 0);
+  }
+  function isEditable(t) {
+    if (!t || !t.tagName) return false;
+    return t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || !!t.isContentEditable;
+  }
+  document.addEventListener('touchstart', function (e) {
+    if (isEditable(e.target)) { startHasSel = false; return; }
+    startHasSel = selActive(); moved = false;
+    const t0 = e.touches && e.touches[0];
+    if (t0) { sx = t0.clientX; sy = t0.clientY; }
+  }, true);
+  document.addEventListener('touchmove', function (e) {
+    const t0 = e.touches && e.touches[0];
+    if (t0) { const dx = t0.clientX - sx, dy = t0.clientY - sy; if (dx * dx + dy * dy > 120) moved = true; }
+  }, true);
+  document.addEventListener('touchend', function (e) {
+    if (isEditable(e.target)) return;
+    if (startHasSel && !moved) { // 按下前已有选区且为轻点：本次只负责取消选中
+      const s = window.getSelection();
+      try { s && s.removeAllRanges(); } catch (_) {}
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+    }
+    startHasSel = false;
+  }, true);
+  // 桌面/鼠标兜底：按下时若存在选区则清除（不拦截正常点击）
+  document.addEventListener('mousedown', function (e) {
+    if (isEditable(e.target)) return;
+    if (selActive()) { const s = window.getSelection(); try { s.removeAllRanges(); } catch (_) {} }
+  }, true);
+}
+// 开启听书后：点哪段就读哪段（捕获阶段拦截，避免冒泡触发工具栏显隐）
+function ttsBindTapParagraph() {
+  document.addEventListener('click', function (e) {
+    if (!tts.playing) return;
+    let p = null;
+    try { p = e.target.closest ? e.target.closest('.reader-text p[data-tts-idx]') : null; } catch (err) { p = null; }
+    if (!p) return;
+    const idx = parseInt(p.getAttribute('data-tts-idx'), 10);
+    if (isNaN(idx)) return;
+    e.stopPropagation();
+    e.preventDefault();
+    if (idx !== tts.index && ttsJumpTo(idx)) showToast('从本段开始朗读');
+  }, true);
+}
+function ttsStartWatchdog() {
+  ttsStopWatchdog();
+  tts.watchdog = setInterval(function () {
+    if (tts.playing && !tts.paused && tts.engine === 'system') {
+      try { if (window.speechSynthesis.paused) window.speechSynthesis.resume(); } catch (e) {}
+    }
+  }, 4000);
+}
+function ttsStopWatchdog() {
+  if (tts.watchdog) { clearInterval(tts.watchdog); tts.watchdog = null; }
+}
+function ttsHighlight(i) {
+  const container = document.querySelector('.reader-text');
+  if (!container) return;
+  const ps = container.querySelectorAll('p');
+  ps.forEach(p => p.classList.remove('tts-active'));
+  const cur = ps[i];
+  if (cur) {
+    cur.classList.add('tts-active');
+    try { cur.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+  }
+}
+function ttsClearHighlight() {
+  document.querySelectorAll('.reader-text p.tts-active').forEach(p => p.classList.remove('tts-active'));
+}
+function ttsRefreshUI() {
+  const toggleBtn = document.getElementById('ttsToggleBtn');
+  if (toggleBtn) toggleBtn.textContent = tts.playing ? (tts.paused ? '▶ 继续' : '⏸ 暂停') : '🔊 开始听书';
+  const stopBtn = document.getElementById('ttsStopBtn');
+  if (stopBtn) {
+    stopBtn.disabled = !tts.playing;
+    stopBtn.style.opacity = tts.playing ? '' : '.45';
+    stopBtn.style.cursor = tts.playing ? 'pointer' : 'not-allowed';
+  }
+  const engSel = document.getElementById('ttsEngineSelect');
+  if (engSel) engSel.value = tts.engine || tts.enginePref || (ttsHasSynth() ? 'system' : 'online');
+  const rateSel = document.getElementById('ttsRateSelect');
+  if (rateSel) rateSel.value = String(tts.rate);
+  const voiceSel = document.getElementById('ttsVoiceSelect');
+  if (voiceSel) ttsPopulateVoiceSelect();
+  const bar = document.getElementById('ttsBar');
+  if (bar) bar.classList.toggle('show', !!tts.playing);
+  const barToggle = document.getElementById('ttsBarToggle');
+  if (barToggle) {
+    barToggle.textContent = tts.paused ? '▶' : '⏸';
+    barToggle.title = tts.paused ? '继续' : '暂停';
+  }
+  const barText = document.getElementById('ttsBarText');
+  if (barText) {
+    if (!tts.playing) barText.textContent = '准备听书';
+    else {
+      const total = tts.paragraphs.length;
+      const pos = Math.min(tts.index + 1, total || 1);
+      let prefix = tts.paused ? '已暂停 · ' : '正在朗读 · ';
+      if (tts.waitingEngine) prefix = '引擎加载中 · ';
+      barText.textContent = prefix + '第 ' + pos + '/' + total + ' 段';
+    }
+  }
+}
+// render 之后同步朗读状态：换章自动续读、离开阅读页自动停止、同章重渲染不打断
+function ttsAfterRender() {
+  if (currentPage !== 'reader') {
+    if (tts.playing) ttsStop();
+    return;
+  }
+  ttsPopulateEngineSelect();
+  ttsPopulateVoiceSelect();
+  if (!tts.playing) { ttsRefreshUI(); return; }
+  const same = (tts.bookId === currentBookId && tts.chapterNum === currentChapterNum);
+  if (same && tts.chapterEnded) {
+    ttsStop();
+    showToast('🎧 本书已听完');
+    return;
+  }
+  if (!same) {
+    ttsStartChapter(0);
+  } else {
+    ttsHighlight(tts.index);
+    ttsRefreshUI();
+  }
+}
+
+
+// ==================== 本地 TXT 导入（编码识别 / 安全检测 / 自动分章 / IndexedDB 存储） ====================
+const LOCAL_DB = 'biquge_local_books', LOCAL_STORE = 'books';
+const LOCAL_MAX = 20 * 1024 * 1024; // 单文件 20MB 上限
+function localOpenDB() {
+  return new Promise(function (res) {
+    if (!window.indexedDB) return res(null);
+    let req;
+    try { req = indexedDB.open(LOCAL_DB, 1); } catch (e) { return res(null); }
+    req.onupgradeneeded = function () { if (!req.result.objectStoreNames.contains(LOCAL_STORE)) req.result.createObjectStore(LOCAL_STORE, { keyPath: 'id' }); };
+    req.onsuccess = function () { res(req.result); };
+    req.onerror = function () { res(null); };
+  });
+}
+function localIDB(mode, fn) {
+  return localOpenDB().then(function (db) {
+    return new Promise(function (res) {
+      if (!db) return res(null);
+      try { const tx = db.transaction(LOCAL_STORE, mode), st = tx.objectStore(LOCAL_STORE), rq = fn(st);
+        if (rq && rq.onsuccess !== undefined) { rq.onsuccess = function () { res(rq.result); }; rq.onerror = function () { res(null); }; }
+        else { tx.oncomplete = function () { res(true); }; tx.onerror = function () { res(null); }; }
+      } catch (e) { res(null); }
+    });
+  });
+}
+function localPutBook(b) { return localIDB('readwrite', st => st.put(b)); }
+function localAllBooks() { return localIDB('readonly', st => st.getAll()); }
+function localDeleteBook(id) { return localIDB('readwrite', st => st.delete(id)); }
+
+// 解码：BOM → UTF-8 严格 → GBK 兜底（中文 txt 常见 GB18030/GBK）
+function localDecode(buf) {
+  const u8 = new Uint8Array(buf);
+  if (u8.length >= 3 && u8[0] === 0xEF && u8[1] === 0xBB && u8[2] === 0xBF) return new TextDecoder('utf-8').decode(u8.subarray(3));
+  if (u8.length >= 2 && u8[0] === 0xFF && u8[1] === 0xFE) return new TextDecoder('utf-16le').decode(u8.subarray(2));
+  if (u8.length >= 2 && u8[0] === 0xFE && u8[1] === 0xFF) return new TextDecoder('utf-16be').decode(u8.subarray(2));
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(u8); } catch (e) {}
+  try { return new TextDecoder('gbk').decode(u8); } catch (e) { return new TextDecoder('utf-8').decode(u8); }
+}
+
+// 纯文本安全检测：拦截伪装可执行文件 / 二进制 / 内嵌脚本（说明：纯文本 txt 不会携带可执行病毒，这里做的是“是否为安全纯文本”校验）
+function txtSafetyScan(fileName, u8, text) {
+  const lower = String(fileName || '').toLowerCase();
+  if (!lower.endsWith('.txt')) return { ok: false, reason: '不是 .txt 文本文件' };
+  if (u8.length < 2) return { ok: false, reason: '文件为空' };
+  if (u8.length > LOCAL_MAX) return { ok: false, reason: '超过 20MB 上限' };
+  const hex = Array.from(u8.slice(0, 8)).map(b => b.toString(16).padStart(2, '0')).join('');
+  const magic = [
+    ['4d5a', 'Windows 可执行程序（EXE/DLL）'], ['7f454c46', 'Linux 可执行程序'],
+    ['504b0304', '压缩包（ZIP/Office）'], ['25504446', 'PDF 文档'], ['cafebabe', 'Java 程序'],
+    ['cffaedfe', 'Windows 可执行程序'], ['feedface', '可执行程序'], ['78617221', '压缩包']
+  ];
+  for (const item of magic) if (hex.startsWith(item[0])) return { ok: false, reason: '文件头为' + item[1] + '，并非纯文本，已阻止' };
+  if (/^\s*#!/.test(text.slice(0, 200))) return { ok: false, reason: '内容是脚本文件，已阻止' };
+  for (let i = 0; i < Math.min(u8.length, 200000); i++) if (u8[i] === 0) return { ok: false, reason: '含二进制空字节，不是纯文本，已阻止' };
+  const sample = text.slice(0, 200000);
+  let bad = 0;
+  for (const ch of sample) { const c = ch.codePointAt(0); if (c === 0xFFFD || (c < 32 && c !== 9 && c !== 10 && c !== 13)) bad++; }
+  if (sample.length > 0 && bad / sample.length > 0.002) return { ok: false, reason: '含大量非文本字节，疑似二进制或已损坏，已阻止' };
+  if (/<script[\s>]/i.test(text) || /<\?php/i.test(text) || /<%[^%]/.test(text.slice(0, 8000))) return { ok: false, reason: '内嵌可执行脚本，为安全已阻止' };
+  return { ok: true };
+}
+
+// 逐行扫描分章；识别不到章节则整本一章
+const LOCAL_HEAD_RE = /^\s*(第\s*[0-9零一二三四五六七八九十百千万两]+\s*[章节回卷集部篇][^\n]{0,40}|楔子|序章|序言|前言|引子|引言|后记|尾声|番外[^\n]{0,30}|Chapter\s+\d+[^\n]{0,40})\s*$/i;
+function splitIntoChapters(raw, fallback) {
+  const lines = raw.replace(/\r\n?/g, '\n').replace(/^\uFEFF/, '').split('\n');
+  const chapters = [];
+  let cur = null, headCount = 0;
+  const flush = function () {
+    if (!cur) return;
+    const ps = cur.buf.map(s => s.trim()).filter(Boolean);
+    if (ps.length) { cur.c.paragraphs = ps; chapters.push(cur.c); }
+    cur = null;
+  };
+  for (const line of lines) {
+    if (LOCAL_HEAD_RE.test(line)) {
+      headCount++; flush();
+      cur = { c: { title: line.trim(), paragraphs: [] }, buf: [] };
+    } else if (cur) cur.buf.push(line);
+    else if (!chapters.length) cur = { c: { title: '开篇', paragraphs: [] }, buf: [line] };
+  }
+  flush();
+  if (headCount < 2 || chapters.length === 0) {
+    const ps = lines.map(s => s.trim()).filter(Boolean);
+    return ps.length ? [{ title: fallback, paragraphs: ps }] : [];
+  }
+  return chapters;
+}
+
+function localEnsureInput() {
+  let i = document.getElementById('localTxtInput');
+  if (i) return i;
+  i = document.createElement('input');
+  i.type = 'file'; i.id = 'localTxtInput'; i.accept = '.txt,text/plain'; i.multiple = true;
+  i.style.display = 'none';
+  i.addEventListener('change', function () { onLocalTxtFiles(i); });
+  document.body.appendChild(i);
+  return i;
+}
+function pickLocalTxt() { localEnsureInput().click(); }
+async function onLocalTxtFiles(input) {
+  const files = Array.from(input.files || []);
+  try { input.value = ''; } catch (e) {}
+  if (!files.length) return;
+  showToast('正在检测并解析 ' + files.length + ' 个文件…');
+  let ok = 0; const fail = [];
+  for (const f of files) {
+    try {
+      const buf = await f.arrayBuffer();
+      const u8 = new Uint8Array(buf);
+      const text = localDecode(buf);
+      const scan = txtSafetyScan(f.name, u8, text);
+      if (!scan.ok) { fail.push(f.name + '：' + scan.reason); continue; }
+      const base = f.name.replace(/\.txt$/i, '').trim() || '本地书籍';
+      const real = splitIntoChapters(text, base);
+      if (!real.length) { fail.push(f.name + '：未解析出正文'); continue; }
+      const words = text.replace(/\s/g, '').length;
+      const id = 'local_' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
+      const book = {
+        id, title: base, author: '本地导入', category: 'mingzhu', tags: ['本地导入', 'TXT'], status: '完结',
+        words: Math.round(words / 10000 * 10) / 10, chapters: real.length, rating: 0, hot: 0,
+        desc: '本地导入的 TXT：共 ' + real.length + ' 章、约 ' + words.toLocaleString() + ' 字，已通过纯文本安全检测。',
+        gradient: ['#5d4037', '#8d6e63', '#bcaaa4'], realContent: real, localImport: true, importAt: Date.now()
+      };
+      await localPutBook(book);
+      if (!BOOKS_DATA.some(x => x.id === id)) BOOKS_DATA.unshift(book);
+      addToShelf(id);
+      ok++;
+    } catch (err) { fail.push(f.name + '：解析异常（' + (err && err.message ? err.message : err) + '）'); }
+  }
+  if (ok) showToast('安全检测通过，成功导入 ' + ok + ' 本');
+  if (fail.length) alert('以下文件未通过检测或解析失败，未导入：\n\n' + fail.join('\n'));
+  try { render(); } catch (e) {}
+}
+async function localRemoveBook(id) {
+  await localDeleteBook(id);
+  removeFromShelf(id);
+  for (let i = BOOKS_DATA.length - 1; i >= 0; i--) if (BOOKS_DATA[i].id === id) BOOKS_DATA.splice(i, 1);
+  try { render(); } catch (e) {}
+}
+// 启动时把本地书载入内存并确保在书架
+function localLoadIntoMemory() {
+  return localAllBooks().then(function (arr) {
+    if (!arr || !arr.length) return;
+    arr.forEach(b => { if (!BOOKS_DATA.some(x => x.id === b.id)) BOOKS_DATA.unshift(b); });
+    const shelf = getShelf(); let changed = false;
+    arr.forEach(b => { if (!shelf.some(s => s.id === b.id)) { shelf.unshift({ id: b.id, lastChapter: 1, lastTime: b.importAt || Date.now() }); changed = true; }});
+    if (changed) saveShelf(shelf);
+  }).catch(function () {});
+}
+localLoadIntoMemory().then(function () { try { render(); } catch (e) {} });
+
+// ==================== 阅读器“更多”面板 + 独立录音（保存到手机 / 系统分享） ====================
+// ============ 离线语音包：持久化 + 跨 App(微信/QQ)导入导出共用 ============
+// 与 sw.js 的 TTS_CACHE 同名；离线引擎(约45MB)就缓存在这里
+const TTS_CACHE_NAME = 'biquge-tts-v1';
+// 请求持久化存储，尽量避免微信/QQ(X5)在空间不足时自动清掉已下好的离线包
+function ttsPersistStorage() {
+  try {
+    if (navigator.storage && navigator.storage.persisted) {
+      navigator.storage.persisted().then(function (p) {
+        if (!p && navigator.storage.persist) navigator.storage.persist().catch(function () {});
+      }).catch(function () {});
+    }
+  } catch (e) {}
+}
+// 按需加载压缩库 fflate（UMD，挂到 window.fflate）
+function ensureFflate(cb) {
+  if (window.fflate) { cb && cb(window.fflate); return; }
+  const s = document.createElement('script');
+  s.src = ttsBase() + 'fflate.js';
+  s.onload = function () { cb && cb(window.fflate); };
+  s.onerror = function () { showToast('打包组件加载失败，请联网后重试'); };
+  document.head.appendChild(s);
+}
+// 离线朗读引擎必需文件白名单（排除声音克隆 zvmodel、测试文件等“大而无关”的内容）
+function ttsPackWanted(pathname) {
+  if (pathname.indexOf('/tts/model/') >= 0) return true; // 6 个模型文件
+  const base = pathname.split('/').pop();
+  return ['biquge-tts.worker.js', 'sherpa-onnx-tts.js',
+          'sherpa-onnx-wasm-main-tts.js', 'sherpa-onnx-wasm-main-tts.wasm'].indexOf(base) >= 0;
+}
+// 导入写回缓存时按扩展名补 MIME，否则 importScripts 会因空 MIME 拒绝执行、wasm 也无法编译
+function ttsPackMime(rel) {
+  if (rel.endsWith('.js')) return 'text/javascript; charset=utf-8';
+  if (rel.endsWith('.wasm')) return 'application/wasm';
+  if (rel.endsWith('.txt')) return 'text/plain; charset=utf-8';
+  return 'application/octet-stream'; // .onnx / .fst
+}
+// 收集离线引擎文件（按路径去重，避免带不同参数的重复 Request）
+async function ttsPackCollect() {
+  const cache = await caches.open(TTS_CACHE_NAME);
+  const keys = await cache.keys();
+  const seen = {}; const list = [];
+  for (const req of keys) {
+    const u = new URL(req.url);
+    if (!ttsPackWanted(u.pathname) || seen[u.pathname]) continue;
+    seen[u.pathname] = 1;
+    list.push(req);
+  }
+  return { cache, list };
+}
+// 统计离线包已缓存情况（文件数、大小MB）
+async function ttsPackStats() {
+  if (!('caches' in window)) return { count: 0, mb: 0 };
+  try {
+    const { cache, list } = await ttsPackCollect();
+    let bytes = 0;
+    for (const req of list) { const r = await cache.match(req); if (r) bytes += (await r.arrayBuffer()).byteLength; }
+    return { count: list.length, mb: Math.round(bytes / 1048576 * 10) / 10 };
+  } catch (e) { return { count: 0, mb: 0 }; }
+}
+// 导出：把本 App 已下好的离线引擎打包成单个 .bqtts 文件，可发给微信/QQ另一端导入，免去重复下载
+async function ttsExportPack() {
+  if (!('caches' in window)) { showToast('当前浏览器不支持离线包导出'); return; }
+  const st = await ttsPackStats();
+  if (st.count < 8) { showToast('离线引擎还没下好（当前' + st.count + '个文件），请先用一次离线引擎再导出'); return; }
+  showToast('正在打包离线语音包（约' + st.mb + 'MB）…');
+  ensureFflate(async function (ff) {
+    try {
+      const { cache, list } = await ttsPackCollect();
+      const files = {};
+      for (const req of list) {
+        const u = new URL(req.url);
+        const i = u.pathname.indexOf('/tts/');
+        const rel = u.pathname.slice(i + 1);                 // 形如 tts/model/model.onnx
+        const resp = await cache.match(req);
+        files[rel] = new Uint8Array(await resp.arrayBuffer());
+      }
+      const zipped = ff.zipSync(files, { level: 0 });        // 仅存储不压缩，快
+      const blob = new Blob([zipped], { type: 'application/octet-stream' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'biquge-tts-pack.bqtts';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      showToast('离线语音包已导出（' + list.length + '个文件），把该文件发到另一个 App 点“导入”即可共用');
+    } catch (e) { showToast('导出失败：' + (e.message || e)); }
+  });
+}
+// 导入：选择 .bqtts 文件，解压写回本 App 的离线缓存，之后离线引擎直接命中、无需联网下载
+function ttsImportPackClick() {
+  let inp = document.getElementById('ttsPackFileInput');
+  if (!inp) {
+    inp = document.createElement('input');
+    inp.type = 'file'; inp.id = 'ttsPackFileInput'; inp.accept = '.bqtts,.zip';
+    inp.style.display = 'none';
+    inp.onchange = function () { const f = inp.files && inp.files[0]; if (f) ttsImportPack(f); inp.value = ''; };
+    document.body.appendChild(inp);
+  }
+  inp.click();
+}
+async function ttsImportPack(file) {
+  if (!file) return;
+  if (!('caches' in window)) { showToast('当前浏览器不支持离线包导入'); return; }
+  showToast('正在导入离线语音包…');
+  ensureFflate(async function (ff) {
+    try {
+      const buf = await file.arrayBuffer();
+      const files = ff.unzipSync(new Uint8Array(buf));
+      const cache = await caches.open(TTS_CACHE_NAME);
+      let n = 0;
+      for (const rel in files) {
+        if (!ttsPackWanted('/' + rel)) continue;             // 只接受离线引擎白名单文件
+        const url = new URL(rel, location.href).href;       // 以当前页面目录为基还原成同源绝对 URL
+        await cache.put(new Request(url), new Response(files[rel], { headers: { 'Content-Type': ttsPackMime(rel) } }));
+        n++;
+      }
+      if (n < 8) { showToast('文件里离线引擎不完整（仅' + n + '项），请重新导出'); return; }
+      ttsPersistStorage();
+      showToast('离线语音包导入成功（' + n + ' 个文件），已可离线使用');
+      // 若当前有残留的失败 worker，重置后静默验证一次
+      try { if (off.state === 'error') { off.worker = null; } ttsOfflineEnsure(true); } catch (e) {}
+    } catch (e) { showToast('导入失败，请确认是本阅读器导出的 .bqtts 文件：' + (e.message || e)); }
+  });
+}
+
+let readerMoreOpen = false;
+let readerMoreScrim = null;
+function toggleReaderMore() {
+  if (readerMoreOpen) { closeReaderMore(); } else { showReaderMore(); }
+}
+function showReaderMore() {
+  readerMoreOpen = true;
+  const p = document.getElementById('readerMorePanel');
+  if (p) p.classList.add('show');
+  ensureReaderMoreScrim();
+}
+function ensureReaderMoreScrim() {
+  // 全屏遮罩：点击面板外的任何区域即关闭，同时阻断对底层阅读页的点击穿透
+  if (!readerMoreScrim) {
+    readerMoreScrim = document.createElement('div');
+    readerMoreScrim.className = 'reader-more-scrim';
+    readerMoreScrim.addEventListener('click', function () { closeReaderMore(); });
+  }
+  if (!readerMoreScrim.parentNode) document.body.appendChild(readerMoreScrim);
+}
+function closeReaderMore() {
+  readerMoreOpen = false;
+  const p = document.getElementById('readerMorePanel');
+  if (p) p.classList.remove('show');
+  if (readerMoreScrim && readerMoreScrim.parentNode) readerMoreScrim.parentNode.removeChild(readerMoreScrim);
+}
+
+// 独立录音器：单纯录音 → 试听 → 保存到手机(下载) / 系统分享(可选择微信、QQ 等)
+const recS = { mr: null, stream: null, chunks: [], blob: null, url: null, mime: '', timer: null, sec: 0, audio: null };
+function recSSupported() {
+  return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+}
+function recSFmt(s) { s = Math.max(0, Math.floor(s)); return ('0' + Math.floor(s / 60)).slice(-2) + ':' + ('0' + (s % 60)).slice(-2); }
+function recSExt() {
+  if (recS.mime.indexOf('mp4') >= 0) return 'm4a';
+  if (recS.mime.indexOf('ogg') >= 0) return 'ogg';
+  return 'webm';
+}
+function recSName() {
+  const d = new Date(), p = n => ('0' + n).slice(-2);
+  return '录音_' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '_' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + '.' + recSExt();
+}
+function openStandaloneRecorder() {
+  closeReaderMore();
+  const ok = recSSupported();
+  ttsEl('recSMask', 'tts-help-mask',
+    '<div class="tts-help-card" style="max-width:420px;">' +
+      '<div class="tts-help-title">🎤 录音</div>' +
+      '<div class="clone-hint">录一段声音，可试听、保存到手机（下载到本地/“下载”目录，也可在系统面板选录音软件或 QQ 浏览器打开保存），或通过系统分享发送给微信/QQ 好友（在弹出面板里选择，可逐个多选联系人）。录音只在本机处理。</div>' +
+      (ok ? '' : '<div class="clone-hint" style="color:#c0504d;">当前浏览器不支持网页录音，请用系统浏览器（Chrome/Edge/Safari）或更新微信。</div>') +
+      '<div class="clone-timer" id="recSTimer">00:00</div>' +
+      '<div class="clone-status" id="recSStatus">尚未录制</div>' +
+      '<div id="recSPreview"></div>' +
+      '<div class="clone-btns">' +
+        '<button class="clone-btn primary" id="recSBtn" onclick="recSToggle()">● 开始录音</button>' +
+        '<button class="clone-btn" id="recSPlay" onclick="recSPlay()" disabled>▶ 试听</button>' +
+        '<button class="clone-btn" id="recSSave" onclick="recSDownload()" disabled>💾 保存到手机</button>' +
+        '<button class="clone-btn" id="recSShare" onclick="recSShare()" disabled>📤 分享</button>' +
+        '<button class="clone-btn" onclick="closeStandaloneRecorder()">关闭</button>' +
+      '</div>' +
+    '</div>');
+  const m = document.getElementById('recSMask');
+  m.onclick = function (e) { if (e.target === m) closeStandaloneRecorder(); };
+  if (!ok) { const b = document.getElementById('recSBtn'); if (b) b.disabled = true; }
+  m.classList.add('show');
+}
+function closeStandaloneRecorder() {
+  const m = document.getElementById('recSMask'); if (m) m.classList.remove('show');
+  recSStopStream();
+}
+function recSSetStatus(t, isRec) { const el = document.getElementById('recSStatus'); if (el) { el.textContent = t; el.className = 'clone-status' + (isRec ? ' rec' : ''); } }
+function recSRefresh() {
+  const has = !!recS.blob;
+  ['recSPlay', 'recSSave', 'recSShare'].forEach(function (id) { const b = document.getElementById(id); if (b) b.disabled = !has; });
+  const w = document.getElementById('recSPreview');
+  if (w && recS.url) w.innerHTML = '<audio class="clone-audio" controls src="' + recS.url + '"></audio>';
+}
+function recSStopStream() {
+  if (recS.timer) { clearInterval(recS.timer); recS.timer = null; }
+  try { if (recS.mr && recS.mr.state !== 'inactive') recS.mr.stop(); } catch (e) {}
+  try { (recS.stream || { getTracks: () => [] }).getTracks().forEach(t => t.stop()); } catch (e) {}
+  recS.stream = null;
+}
+async function recSToggle() {
+  if (recS.mr && recS.mr.state === 'recording') { recSStopOnly(); return; }
+  try {
+    recS.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    let mime = '';
+    ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].forEach(c => {
+      if (!mime && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(c)) mime = c;
+    });
+    recS.chunks = []; recS.sec = 0;
+    recS.mr = mime ? new MediaRecorder(recS.stream, { mimeType: mime }) : new MediaRecorder(recS.stream);
+    recS.mime = recS.mr.mimeType || mime || 'audio/webm';
+    recS.mr.ondataavailable = e => { if (e.data && e.data.size > 0) recS.chunks.push(e.data); };
+    recS.mr.onstop = function () {
+      recS.blob = new Blob(recS.chunks, { type: recS.mime || 'audio/webm' });
+      if (recS.url) URL.revokeObjectURL(recS.url);
+      recS.url = URL.createObjectURL(recS.blob);
+      recSSetStatus('录制完成（' + recSFmt(recS.sec) + '），可试听 / 保存 / 分享', false);
+      recSRefresh();
+    };
+    recS.mr.start(250);
+    recS.timer = setInterval(() => { recS.sec += 0.25; const t = document.getElementById('recSTimer'); if (t) t.textContent = recSFmt(recS.sec); }, 250);
+    const b = document.getElementById('recSBtn'); if (b) { b.textContent = '■ 停止'; b.classList.remove('primary'); }
+    recSSetStatus('正在录音…再次点击停止', true);
+  } catch (err) {
+    recSSetStatus('无法使用麦克风：' + (err && err.message ? err.message : '权限被拒绝'), false);
+  }
+}
+function recSStopOnly() {
+  try { if (recS.mr) recS.mr.stop(); } catch (e) {}
+  recSStopStream();
+  const b = document.getElementById('recSBtn'); if (b) { b.textContent = '● 重新录制'; b.classList.add('primary'); }
+  const t = document.getElementById('recSTimer'); if (t) t.textContent = recSFmt(recS.sec);
+}
+function recSPlay() { if (!recS.url) return; if (recS.audio) { try { recS.audio.pause(); } catch (e) {} } recS.audio = new Audio(recS.url); recS.audio.play().catch(() => {}); }
+function recSDownload() {
+  if (!recS.blob) return;
+  const a = document.createElement('a');
+  a.href = recS.url; a.download = recSName();
+  document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 1000);
+  recSSetStatus('已触发保存，请在手机提示中选择保存位置/录音软件/浏览器', false);
+}
+async function recSShare() {
+  if (!recS.blob) return;
+  const file = new File([recS.blob], recSName(), { type: recS.mime || 'audio/webm' });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: '录音分享' });
+    } else if (navigator.share) {
+      await navigator.share({ title: '录音', text: '我的录音（当前环境不支持直接分享文件，已改为先保存再到微信/QQ 发送）' });
+      recSDownload();
+    } else {
+      recSSetStatus('当前环境不支持系统分享，已改为保存到手机，可到微信/QQ 手动发送', false);
+      recSDownload();
+    }
+  } catch (e) { /* 用户取消分享，忽略 */ }
+}
+
+// ==================== B1 本地账号锁（手机号+强密码；纯本机，不联网、不跨设备、不发短信） ====================
+const AUTH_KEY = 'biquge_account', AUTH_SESSION = 'biquge_auth_session';
+let authTab = 'login';
+function authGet() { try { return JSON.parse(localStorage.getItem(AUTH_KEY) || 'null'); } catch (e) { return null; } }
+function authSetSession(phone) { try { localStorage.setItem(AUTH_SESSION, phone); } catch (e) {} }
+function authClearSession() { try { localStorage.removeItem(AUTH_SESSION); } catch (e) {} }
+async function authHash(password, salt) {
+  const enc = new TextEncoder();
+  const data = enc.encode('biquge|' + salt + '|' + password);
+  const buf = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+function authRandSalt() {
+  const a = new Uint8Array(16);
+  (crypto.getRandomValues ? crypto.getRandomValues(a) : a.fill(1));
+  return Array.from(a).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+function authPhoneOk(p) { return /^1[3-9]\d{9}$/.test(p); }
+function authPwdCheck(p) {
+  return {
+    len: p.length >= 8,
+    lower: /[a-z]/.test(p),
+    upper: /[A-Z]/.test(p),
+    digit: /[0-9]/.test(p),
+    special: /[^A-Za-z0-9]/.test(p)
+  };
+}
+function authPwdOk(c) { return c.len && c.lower && c.upper && c.digit && c.special; }
+function authMaskPhone(p) { return p.length === 11 ? p.slice(0, 3) + '****' + p.slice(7) : p; }
+
+function authBuildDom() {
+  if (document.getElementById('authLock')) return;
+  const lock = document.createElement('div');
+  lock.id = 'authLock';
+  lock.className = 'auth-lock';
+  lock.innerHTML =
+    '<div class="auth-card">' +
+      '<div class="auth-logo">📖</div>' +
+      '<div class="auth-brand">墨渊阁</div>' +
+      '<div class="auth-sub" id="authSub">登录后继续阅读</div>' +
+      '<div class="auth-tabs">' +
+        '<div class="auth-tab active" data-tab="login" onclick="authSwitchTab(\'login\')">登录</div>' +
+        '<div class="auth-tab" data-tab="register" onclick="authSwitchTab(\'register\')">注册</div>' +
+      '</div>' +
+      '<input class="auth-input" id="authPhone" type="tel" maxlength="11" inputmode="numeric" placeholder="请输入手机号" autocomplete="username">' +
+      '<input class="auth-input" id="authPwd" type="password" placeholder="请输入密码" autocomplete="current-password">' +
+      '<input class="auth-input" id="authPwd2" type="password" placeholder="再次输入密码" autocomplete="new-password" style="display:none;">' +
+      '<div class="auth-strength" id="authStrength"></div>' +
+      '<div class="auth-msg" id="authMsg"></div>' +
+      '<button class="auth-primary" id="authPrimary" onclick="authSubmit()">登录</button>' +
+      '<div class="auth-foot">' +
+        '<span class="auth-link" id="authForgot" onclick="authForgot()">忘记密码？</span>' +
+        '<span class="auth-link" id="authSwitch" onclick="authSwitchTab(\'register\')">注册新账号</span>' +
+      '</div>' +
+      '<div class="auth-note">本机账号锁：密码加盐加密后仅保存在本设备，不联网、不跨设备，也不会发送短信。</div>' +
+    '</div>';
+  document.body.appendChild(lock);
+  const pwd = document.getElementById('authPwd');
+  pwd.addEventListener('input', function () {
+    const c = authPwdCheck(pwd.value || '');
+    const el = document.getElementById('authStrength');
+    const items = [['len', '≥8位'], ['lower', '小写'], ['upper', '大写'], ['digit', '数字'], ['special', '特殊符']];
+    el.innerHTML = items.map(it => '<span class="' + (c[it[0]] ? 'ok' : '') + '">' + it[1] + '</span>').join('');
+  });
+}
+function authShow() { authBuildDom(); const l = document.getElementById('authLock'); if (l) l.classList.add('show'); }
+function authHide() { const l = document.getElementById('authLock'); if (l) l.classList.remove('show'); }
+function authSwitchTab(tab) {
+  authTab = tab;
+  document.querySelectorAll('.auth-tab').forEach(el => el.classList.toggle('active', el.dataset.tab === tab));
+  document.getElementById('authPwd2').style.display = tab === 'register' ? '' : 'none';
+  document.getElementById('authPrimary').textContent = tab === 'register' ? '注册并进入' : '登录';
+  document.getElementById('authSub').textContent = tab === 'register' ? '创建本机账号' : '登录后继续阅读';
+  document.getElementById('authSwitch').style.display = tab === 'register' ? 'none' : '';
+  document.getElementById('authForgot').style.display = tab === 'register' ? 'none' : '';
+  authSetMsg('');
+}
+function authSetMsg(t, bad) {
+  const el = document.getElementById('authMsg');
+  if (!el) return;
+  el.textContent = t || '';
+  el.className = 'auth-msg' + (bad ? ' bad' : '');
+}
+async function authSubmit() {
+  const phone = (document.getElementById('authPhone').value || '').trim();
+  const pwd = document.getElementById('authPwd').value || '';
+  const pwd2 = document.getElementById('authPwd2').value || '';
+  if (!authPhoneOk(phone)) return authSetMsg('请输入正确的 11 位手机号', true);
+  const acc = authGet();
+  if (authTab === 'register') {
+    const c = authPwdCheck(pwd);
+    if (!authPwdOk(c)) return authSetMsg('密码必须至少8位，并同时包含大写、小写、数字、特殊符号', true);
+    if (pwd !== pwd2) return authSetMsg('两次输入的密码不一致', true);
+    if (acc && !confirm('本机已存在账号 ' + authMaskPhone(acc.phone) + '，继续将覆盖原账号（书架/导入的书不受影响）。确定？')) return;
+    const salt = authRandSalt();
+    const hash = await authHash(pwd, salt);
+    try { localStorage.setItem(AUTH_KEY, JSON.stringify({ phone: phone, salt: salt, hash: hash, createdAt: Date.now() })); } catch (e) {}
+    authSetSession(phone);
+    authHide();
+    showToast('注册成功，已进入');
+  } else {
+    if (!acc) return authSetMsg('尚未注册，请切换到“注册”创建账号', true);
+    if (phone !== acc.phone) return authSetMsg('手机号与本机注册账号不一致', true);
+    const hash = await authHash(pwd, acc.salt);
+    if (hash !== acc.hash) return authSetMsg('密码错误，请重试（忘记密码可点下方重置）', true);
+    authSetSession(phone);
+    authHide();
+    showToast('登录成功');
+  }
+}
+function authForgot() {
+  const acc = authGet();
+  if (!acc) { authSwitchTab('register'); return; }
+  if (confirm('本机账号不联网、无法接收短信验证码，因此无法远程找回密码。\n\n点“确定”将清除本机账号 ' + authMaskPhone(acc.phone) + ' 并回到注册页重新设置密码（书架、进度、导入的 TXT 保留）。')) {
+    try { localStorage.removeItem(AUTH_KEY); } catch (e) {}
+    authClearSession();
+    authSwitchTab('register');
+    authSetMsg('旧账号已清除，请重新注册', false);
+  }
+}
+function authLogout() {
+  authClearSession();
+  try { ttsStop(); } catch (e) {}
+  authTab = 'login';
+  authShow();
+  authSwitchTab('login');
+  navigate('home');
+}
+function authBoot() {
+  authBuildDom();
+  const acc = authGet();
+  const session = (function () { try { return localStorage.getItem(AUTH_SESSION); } catch (e) { return null; } })();
+  if (acc && session === acc.phone) authHide(); else { authSwitchTab('login'); authShow(); }
+}
+
+// ==================== Main Render ====================
+function render() {
+  const main = document.getElementById('mainContent');
+  const header = document.getElementById('siteHeader');
+
+  let html = '';
+  let showHeader = true;
+
+  switch (currentPage) {
+    case 'home':
+      html = renderHome();
+      break;
+    case 'bookshelf':
+      html = renderBookshelf();
+      break;
+    case 'category':
+      html = renderCategory();
+      break;
+    case 'ranking':
+      html = renderRanking();
+      break;
+    case 'search':
+      html = renderSearch();
+      break;
+    case 'tag':
+      html = renderTag();
+      break;
+    case 'detail':
+      html = renderDetail();
+      break;
+    case 'reader':
+      html = renderReader();
+      showHeader = false;
+      break;
+  }
+
+  if (header) {
+    header.style.display = showHeader ? '' : 'none';
+  }
+  main.innerHTML = html;
+
+  ttsAfterRender();
+  readerAfterRender();
+
+  const searchInput = document.getElementById('searchInput');
+  if (searchInput && currentPage === 'search') {
+    searchInput.value = searchQuery;
+  }
+}
+
+// ==================== Scroll ====================
+function scrollToTop() {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+window.addEventListener('scroll', () => {
+  const btn = document.getElementById('backToTop');
+  if (btn) {
+    btn.classList.toggle('show', window.scrollY > 300);
+  }
+});
+
+// ==================== Init ====================
+function init() {
+  const savedTheme = localStorage.getItem('biquge_reader_theme');
+  if (savedTheme) readerTheme = savedTheme;
+  const savedFont = localStorage.getItem('biquge_font_size');
+  if (savedFont) readerFontSize = parseInt(savedFont, 10);
+  const savedFF = localStorage.getItem('biquge_reader_font');
+  if (savedFF && ['sans','serif','kai'].includes(savedFF)) readerFontFamily = savedFF;
+
+  authBoot();
+  ttsInit();
+  applyTheme();
+  render();
+}
+
+// 阅读器键盘快捷键：← 上一章，→ 下一章；空格/PageDown 翻页（到底则下一章）；查找时 ↑/↓ 跳匹配
+document.addEventListener('keydown', (e) => {
+  if (currentPage !== 'reader') return;
+  if (['INPUT','TEXTAREA','SELECT','OPTION'].indexOf(e.target.tagName) !== -1) return;
+  const c = document.getElementById('readerContent');
+  if (findQuery && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+    e.preventDefault(); findJump(e.key === 'ArrowDown' ? 1 : -1); return;
+  }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); prevChapter(); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); nextChapter(); }
+  else if (e.key === 'Escape') { e.preventDefault(); closeReader(); }
+  else if (e.key === ' ' || e.key === 'PageDown') {
+    e.preventDefault();
+    if (!c) { nextChapter(); return; }
+    const atBottom = c.scrollTop + c.clientHeight >= c.scrollHeight - 4;
+    if (atBottom) nextChapter(); else c.scrollBy({ top: c.clientHeight * 0.9, behavior: 'smooth' });
+  }
+  else if (e.key === 'PageUp') {
+    e.preventDefault();
+    if (!c) { prevChapter(); return; }
+    if (c.scrollTop <= 4) prevChapter(); else c.scrollBy({ top: -c.clientHeight * 0.9, behavior: 'smooth' });
+  }
+});
+
+init();
+
+// PWA Service Worker 注册（离线语音引擎依赖它做持久缓存；file:// 下自动跳过）
+// 策略：页面 HTML 由 SW 网络优先（保证首次即新版）；发现新 SW 立即接管并只自动刷新一次，避免“要手动刷新才到新版”
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', function () {
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (refreshing) return;
+      refreshing = true;
+      try { sessionStorage.setItem('biquge_sw_reloaded', '1'); } catch (e) {}
+      location.reload();
+    });
+    navigator.serviceWorker.register('sw.js').then(function (reg) {
+      try { reg.update(); } catch (e) {}
+      const askSkip = function (sw) { try { sw && sw.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {} };
+      if (reg.waiting) askSkip(reg.waiting);
+      reg.addEventListener('updatefound', function () {
+        const nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener('statechange', function () {
+          // installed 且已有控制器 => 这是“更新”，让它立刻接管（controllerchange 会触发一次刷新）
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) askSkip(nw);
+        });
+      });
+      // 每 10 分钟后台查一次更新
+      setInterval(function () { try { reg.update(); } catch (e) {} }, 10 * 60 * 1000);
+    }).catch(function () {});
+  });
+}

@@ -82,6 +82,10 @@
   .rbox b{color:var(--gold);}
   .rbox .dev{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;font-size:10px;
     color:#ffb980;background:rgba(255,140,60,.12);border:1px solid rgba(255,140,60,.3);}
+
+/* 字牌：单字居中，去掉右侧数字位 */
+.tile.z{color:#c8b6ff;border-color:rgba(200,182,255,.45);}
+.tile.z .s{display:none;}
 </style>
 </head>
 <body>
@@ -100,7 +104,7 @@
   <span class="pill">积分 <b id="scoreInfo">0</b></span>
 </div>
 
-<div class="rbox"><b>广西麻将·赖子</b> 规则：起手 13 张、有花牌、能吃牌；<b>赖子（百搭牌）</b>开局随机指定一张，可当任意牌用来凑面子或雀头（顶刻子、补顺子、凑对子都行）；打法灵活，南宁、桂林等地规则各异。计分：自摸 +2、点炮 +1。<span class="dev">规则已实装</span></div>
+<div class="rbox"><b>广西麻将·赖子</b> 规则：起手 13 张、有花牌、能吃牌、含字牌（东南西北中发白）；<b>赖子（百搭牌）</b>开局随机指定一张，可当任意牌用来凑面子或雀头（顶刻子、补顺子、凑对子都行）；打法灵活，南宁、桂林等地规则各异。计分：自摸 +2、点炮 +1。<span class="dev">规则已实装</span></div>
 
 <div class="board">
   <div class="opp" id="opp1"></div>
@@ -165,6 +169,11 @@
 var SUITS=[['m','万'],['p','筒'],['s','条']];
 var NUM=[1,2,3,4,5,6,7,8,9];
 var TILES=[]; SUITS.forEach(function(su){ NUM.forEach(function(n){ TILES.push(su[0]+n); }); });
+// ---- 字牌：东南西北中发白，每种 4 张（合计 28 张）----
+var HONORS=['z1','z2','z3','z4','z5','z6','z7'];
+var HONOR_NAMES={'z1':'东','z2':'南','z3':'西','z4':'北','z5':'中','z6':'发','z7':'白'};
+var ALL_TILES=TILES.concat(HONORS);
+function isHonor(t){ return !!t && t[0]==='z'; }
 var FLOWERS=['f1','f2','f3','f4','f5','f6','f7','f8'];
 var FLOWER_NAMES={'f1':'春','f2':'夏','f3':'秋','f4':'冬','f5':'梅','f6':'兰','f7':'竹','f8':'菊'};
 function isFlower(t){ return t && t[0]==='f'; }
@@ -189,7 +198,7 @@ function num(t){return +t.slice(1);}
 function su(t){return t[0];}
 function nxt(t){return su(t)+ (num(t)+1);}
 function prev(t){return su(t)+ (num(t)-1);}
-function tileLabel(t){ if(isFlower(t)) return FLOWER_NAMES[t]||'花'; if(LAIZI&&t===LAIZI) return '赖'; var s=t[0],n=t.slice(1);var name='';SUITS.forEach(function(x){if(x[0]===s)name=x[1];});return name+n;}
+function tileLabel(t){ if(isFlower(t)) return FLOWER_NAMES[t]||'花'; if(LAIZI&&t===LAIZI) return '赖'; if(isHonor(t)) return HONOR_NAMES[t]||'字'; var s=t[0],n=t.slice(1);var name='';SUITS.forEach(function(x){if(x[0]===s)name=x[1];});return name+n;}
 function riverCount(t){var c=0;S.rivers.forEach(function(r){c+=count(r,t);});return c;}
 
 // ---------- 牌型判定 ----------
@@ -201,7 +210,7 @@ function canFormMeldsN(m,left){
   var k=keys[i];
   if(m[k]>=3){ m[k]-=3; if(canFormMeldsN(m,left-1)){m[k]+=3;return true;} m[k]+=3; }
   var n=num(k);
-  if(n<=7){ var k1=su(k)+(n+1),k2=su(k)+(n+2);
+  if(!isHonor(k)&&n<=7){ var k1=su(k)+(n+1),k2=su(k)+(n+2);
     if(m[k1]>0&&m[k2]>0){ m[k]--;m[k1]--;m[k2]--; if(canFormMeldsN(m,left-1)){m[k]++;m[k1]++;m[k2]++;return true;} m[k]++;m[k1]++;m[k2]++; }
   }
   return false;
@@ -284,7 +293,7 @@ function canFormMeldsWithLaizi(m, needMeld, lz){
     if(mm[k]>=1&&lai>=2){ mm[k]-=1; if(rec(mm,left-1,lai-2)){mm[k]+=1;return true;} mm[k]+=1; }
     // 顺子
     var n=num(k);
-    if(n<=7){ var a=su(k)+(n+1),b=su(k)+(n+2);
+    if(!isHonor(k)&&n<=7){ var a=su(k)+(n+1),b=su(k)+(n+2);
       if(mm[a]>0&&mm[b]>0){ mm[k]--;mm[a]--;mm[b]--; if(rec(mm,left-1,lai)){mm[k]++;mm[a]++;mm[b]++;return true;} mm[k]++;mm[a]++;mm[b]++; }
       // 赖子补顺子缺一
       if(mm[a]>0&&lai>=1){ mm[k]--;mm[a]--; if(rec(mm,left-1,lai-1)){mm[k]++;mm[a]++;return true;} mm[k]++;mm[a]++; }
@@ -303,7 +312,7 @@ function winTiles(hand,meldCount){
   Object.keys(uniq).forEach(function(d){
     var idx=hand.indexOf(d);
     var h=hand.slice(); h.splice(idx,1);
-    TILES.forEach(function(t){
+    ALL_TILES.forEach(function(t){
       if(count(hand,t)>=4) return;
       if(canWinWith(h.concat([t]),meldCount)&&out.indexOf(t)<0) out.push(t);
     });
@@ -313,8 +322,7 @@ function winTiles(hand,meldCount){
 function meldCountOf(p){ return S.exposed[p.i].length; }
 
 // ---------- AI ----------
-function contribution(hand,t){
-  var s=0,c=count(hand,t);
+function contribution(hand,t){ if(isHonor(t)){ return count(hand,t)>=2?2.5:0; } var s=0,c=count(hand,t);
   if(c>=2) s+=3;
   var n=num(t);
   if(n>=2&&count(hand,prev(t))) s+=1.2;
@@ -369,7 +377,7 @@ function aiRespond(others){
 function seatName(i){ return NET.mode==='solo' ? ['我 · 南','东家','北家','西家'][i] : SEAT_NAMES[i]; }
 function newGame(){
   var deck=[];
-  TILES.forEach(function(t){ for(var k=0;k<4;k++) deck.push(t); });
+  ALL_TILES.forEach(function(t){ for(var k=0;k<4;k++) deck.push(t); });
   FLOWERS.forEach(function(t){ deck.push(t); });
   deck=shuffle(deck);
   // 随机指定一张普通牌为赖子
@@ -433,7 +441,7 @@ function afterDiscard(discarder, tile){
     var canGang=count(p.hand,tile)===3;
     var canPeng=count(p.hand,tile)===2;
     var canChi=false;
-    if((discarder.i+1)%4===pi){
+    if(!isHonor(tile) && (discarder.i+1)%4===pi){
       var n=num(tile);
       if(n>=3&&count(p.hand,su(tile)+(n-1))&&count(p.hand,su(tile)+(n-2))) canChi=true;
       if(n>=2&&n<=8&&count(p.hand,su(tile)+(n-1))&&count(p.hand,su(tile)+(n+1))) canChi=true;

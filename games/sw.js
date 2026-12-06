@@ -4,7 +4,7 @@
 //   2) 运行时缓存：分书正文 novels_content_*.js（三国演义 1.7MB 只在真正阅读时才加载）、peerjs.min.js（联机才用）、apps/shot-*.png（下载页配图）
 //      等低频大资源不进预缓存，首次真正用到时再写入缓存，避免首访白下 2MB+；
 //   3) TTS_CACHE：离线语音模型单独存放，跨版本保留。
-const CACHE_NAME = 'miaoda-station-v56';
+const CACHE_NAME = 'miaoda-station-v58';
 // 离线语音引擎/模型独立缓存（体积约 45MB，跨 SW 版本长期保留，不随主缓存清理）
 const TTS_CACHE = 'biquge-tts-v1';
 const ASSETS = [
@@ -21,6 +21,7 @@ const ASSETS = [
   'animals.html',
   'snake.html',
   'biquge.html',
+  'biquge.js',
   'fun.html',
   'airplane.html',
   'hrd.html',
