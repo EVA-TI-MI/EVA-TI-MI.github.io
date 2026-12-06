@@ -156,8 +156,28 @@
     }
   };
 
-  /* 登录后每 60s 自动补录一次本地成绩 */
-  setInterval(function () { RANK.syncLocalBest(); }, 60000);
+  /* 登录后每 60s 自动补录一次本地成绩。
+   * 只在页面可见时同步：后台标签页跳过，避免多标签堆积 60s 定时器空转耗电/无谓网络请求；
+   * 用 setTimeout 链式调度，且保留句柄，便于页面卸载时清理。 */
+  var syncTimer = null;
+  function scheduleSync() {
+    if (document.hidden || !RANK.isAuthed()) {
+      syncTimer = setTimeout(scheduleSync, 60000);
+      return;
+    }
+    RANK.syncLocalBest();
+    syncTimer = setTimeout(scheduleSync, 60000);
+  }
+  function startSync() { if (!syncTimer) scheduleSync(); }
+  function stopSync() { if (syncTimer) { clearTimeout(syncTimer); syncTimer = null; } }
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) stopSync(); else startSync();
+  });
+  window.addEventListener('pagehide', stopSync);
+  // 从 bfcache 返回时 pagehide 已停表，需重新启动轮询
+  window.addEventListener('pageshow', function (e) { if (e.persisted) startSync(); });
+  window.addEventListener('beforeunload', stopSync);
+  startSync();
 
   window.RANK = RANK;
 })();

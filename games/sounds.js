@@ -100,9 +100,17 @@
   }
   if(typeof MutationObserver!=='undefined'){
     try{
-      var mo=new MutationObserver(function(){scanWin();});
+      // 用 rAF 去抖：class/style 高频变更（麻将/斗地主频繁改牌面）时，
+      // 每个渲染帧最多触发一次 scanWin 全文档查询，避免 MutationObserver 回调抖动。
+      var mo, scanQueued = false;
+      function queueScan(){
+        if(scanQueued)return;
+        scanQueued = true;
+        requestAnimationFrame(function(){ scanQueued = false; scanWin(); });
+      }
+      mo = new MutationObserver(function(){ queueScan(); });
       mo.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']});
-      setTimeout(scanWin,600);
+      setTimeout(queueScan,600);
     }catch(e){}
   }
 

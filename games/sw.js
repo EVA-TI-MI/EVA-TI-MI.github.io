@@ -4,7 +4,7 @@
 //   2) 运行时缓存：分书正文 novels_content_*.js（三国演义 1.7MB 只在真正阅读时才加载）、peerjs.min.js（联机才用）、apps/shot-*.png（下载页配图）
 //      等低频大资源不进预缓存，首次真正用到时再写入缓存，避免首访白下 2MB+；
 //   3) TTS_CACHE：离线语音模型单独存放，跨版本保留。
-const CACHE_NAME = 'miaoda-station-v55';
+const CACHE_NAME = 'miaoda-station-v56';
 // 离线语音引擎/模型独立缓存（体积约 45MB，跨 SW 版本长期保留，不随主缓存清理）
 const TTS_CACHE = 'biquge-tts-v1';
 const ASSETS = [
@@ -105,6 +105,13 @@ const ASSETS = [
 // 每批并发数：88 个请求同时打出去会在手机端造成带宽争抢和内存峰值
 const PRECACHE_CONCURRENCY = 6;
 
+// 主缓存只 open 一次，后续 fetch 复用同一个 Promise，避免每次请求重复 caches.open 开销
+let mainCacheP = null;
+function openMainCache() {
+  if (!mainCacheP) mainCacheP = caches.open(CACHE_NAME);
+  return mainCacheP;
+}
+
 async function precache(list, cache) {
   let cursor = 0;
   const workers = Array.from({ length: Math.min(PRECACHE_CONCURRENCY, list.length) }, async () => {
@@ -122,7 +129,7 @@ async function precache(list, cache) {
 }
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE_NAME).then((cache) => precache(ASSETS, cache)));
+  e.waitUntil(openMainCache().then((cache) => precache(ASSETS, cache)));
   self.skipWaiting();
 });
 
@@ -193,7 +200,7 @@ self.addEventListener('fetch', (e) => {
         .then((resp) => {
           if (resp && resp.ok) {
             const copy = resp.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
+            openMainCache().then((c) => c.put(req, copy)).catch(() => {});
           }
           return resp;
         })
@@ -209,7 +216,7 @@ self.addEventListener('fetch', (e) => {
         const resp = await fetch(req);
         if (resp && resp.ok) {
           const copy = resp.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
+          openMainCache().then((c) => c.put(req, copy)).catch(() => {});
         }
         return resp;
       } catch (err) {
@@ -257,7 +264,7 @@ self.addEventListener('fetch', (e) => {
         .then((resp) => {
           if (resp && resp.ok && resp.type === 'basic') {
             const copy = resp.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
+            openMainCache().then((c) => c.put(req, copy)).catch(() => {});
           }
           return resp;
         })

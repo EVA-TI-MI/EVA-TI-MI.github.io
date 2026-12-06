@@ -130,6 +130,7 @@
     var resizeFrame = 0;
 
     function makeParticle(randomY) {
+      var green = Math.random() > .84;
       return {
         x: Math.random() * width,
         y: randomY ? Math.random() * height : height + 8,
@@ -138,7 +139,8 @@
         vy: -(.025 + Math.random() * .07),
         alpha: .08 + Math.random() * .25,
         phase: Math.random() * Math.PI * 2,
-        green: Math.random() > .84
+        green: green,
+        base: green ? 'rgba(70,195,154,' : 'rgba(232,199,122,'
       };
     }
 
@@ -175,7 +177,7 @@
         if (p.y < -10 || p.x < -12 || p.x > width + 12) particles[index] = makeParticle(false);
         var shimmer = .68 + Math.sin(p.phase) * .32;
         ctx.beginPath();
-        ctx.fillStyle = p.green ? 'rgba(70,195,154,' + (p.alpha * shimmer).toFixed(3) + ')' : 'rgba(232,199,122,' + (p.alpha * shimmer).toFixed(3) + ')';
+        ctx.fillStyle = p.base + (p.alpha * shimmer).toFixed(3) + ')';
         ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
         ctx.fill();
       });
