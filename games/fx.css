@@ -233,7 +233,7 @@ input:focus-visible {
   .head p { letter-spacing: 2px; line-height: 1.8; }
 
   body[data-layout="two-col"] .cards { grid-template-columns: minmax(0, 1fr); }
-  body[data-layout="grid"] .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  body[data-layout="grid"] .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
   /* 首页门户卡片：图标 / 文字两列，按钮独占下一行 */
   body[data-layout="portal"] .hub-card { padding: 20px 18px; }

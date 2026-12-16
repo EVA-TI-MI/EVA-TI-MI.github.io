@@ -6,13 +6,23 @@
 <meta name="description" content="妙搭小站：棋类、益智、休闲、卡牌、麻将、学习、音乐、创作与效率工具九大板块，70 余款原生 HTML5 小游戏与工具，断网可用，无需登录。">
 <meta name="creative-medium" content="other">
 <meta name="theme-color" content="#0f0d08">
-<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="妙搭小站">
+<meta property="og:title" content="妙搭小站 - 九大板块 · 游戏与工具">
+<meta property="og:description" content="棋类、益智、休闲、卡牌、麻将、学习、音乐、创作与效率工具九大板块，70 余款原生 HTML5 小游戏与工具，断网可用，无需登录。">
+<meta property="og:image" content="icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="妙搭小站 - 九大板块 · 游戏与工具">
+<meta name="twitter:description" content="70 余款原生 HTML5 小游戏与工具，断网可用，无需登录。">
+<link rel="manifest" href="manifest.json">
 <title>妙搭小站 - 九大板块 · 游戏与工具</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   :root{
-    --bg:#0f0d08; --paper:#16130c; --txt:#e8dcc8; --sub:#9a8868; --gold:#d4a84b;
+    --bg:#0f0d08; --paper:#16130c; --txt:#e8dcc8; --sub:#b09a72; --gold:#d4a84b;
   }
   html,body{background:var(--bg);}
   body {
@@ -53,7 +63,7 @@
   .layout-switch button:hover{ color:var(--txt); }
   .layout-switch button.active{ background:var(--gold); color:#14110b; font-weight:600; }
 
-  .search-box{ display:none; align-items:center; gap:8px; }
+  .search-box{ display:flex; align-items:center; gap:8px; }
   .search-box input{
     width:200px; padding:8px 14px; border-radius:9px; font-size:13px; color:var(--txt);
     background:rgba(255,255,255,.06); border:1px solid rgba(212,168,75,.3); outline:none;
@@ -216,7 +226,7 @@
     body[data-layout="portal"] .hub-inner{ flex-wrap:wrap; }
   }
   @media (max-width:520px){
-    body[data-layout="grid"] .hub-grid{ grid-template-columns:repeat(3,1fr); gap:10px; }
+    body[data-layout="grid"] .hub-grid{ grid-template-columns:repeat(2,1fr); gap:10px; }
     body[data-layout="two-col"] .hub-grid{ grid-template-columns:1fr; }
   }
 </style>
@@ -227,18 +237,18 @@
   <!-- 顶部工具条 -->
   <header class="topbar">
     <div class="brand">
-      <span class="b-name" role="heading" aria-level="1">妙搭小站</span>
+      <h1 class="b-name">妙搭小站</h1>
       <span class="b-en">CHESS · PUZZLE · CASUAL · TOOLS</span>
     </div>
 
     <div class="search-box" id="searchBox">
-      <input type="text" id="searchInput" placeholder="搜索板块 / 游戏 / 应用…" autocomplete="off">
+      <input type="text" id="searchInput" placeholder="搜索板块 / 游戏 / 应用…" autocomplete="off" aria-label="搜索板块、游戏与应用">
     </div>
 
-    <nav class="layout-switch" role="tablist" aria-label="布局切换">
-      <button type="button" data-layout="portal" title="门户导航版">门户</button>
-      <button type="button" data-layout="two-col" title="双栏列表版">双栏</button>
-      <button type="button" data-layout="grid" title="紧凑图标墙">网格</button>
+    <nav class="layout-switch" aria-label="布局切换">
+      <button type="button" data-layout="portal" title="门户导航版" aria-pressed="true">门户</button>
+      <button type="button" data-layout="two-col" title="双栏列表版" aria-pressed="false">双栏</button>
+      <button type="button" data-layout="grid" title="紧凑图标墙" aria-pressed="false">网格</button>
     </nav>
 
     <a href="apps.html" class="app-entry" title="静系列三款 Android 应用 · 官网下载安装包">静系列 App ↓</a>
@@ -448,10 +458,10 @@
     </aside>
   </div>
 
-  <div class="footer">
+  <footer class="footer">
     方寸之间，自有天地
     <p class="version">妙搭小站 V4.15.4 · 麻将王七玩法 · 静系列 App 官网下载 · 九大板块一站尽得</p>
-  </div>
+  </footer>
 
 <script>
 // ===== 布局切换（记忆到本地）=====
@@ -465,7 +475,11 @@
   function applyLayout(layout){
     if(['portal','two-col','grid'].indexOf(layout) === -1) layout = 'two-col';
     body.setAttribute('data-layout', layout);
-    btns.forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-layout') === layout); });
+    btns.forEach(function(b){
+      var on = b.getAttribute('data-layout') === layout;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
     try{ localStorage.setItem(KEY, layout); }catch(e){}
   }
 
@@ -490,24 +504,6 @@
 })();
 </script>
 
-<script>
-// 源码保护
-(function(){
-  document.addEventListener('contextmenu', function(e){ e.preventDefault(); });
-  document.addEventListener('dragstart', function(e){ e.preventDefault(); });
-  document.addEventListener('keydown', function(e){
-    var key = e.key.toLowerCase();
-    if (key === 'f12') { e.preventDefault(); return; }
-    if ((e.ctrlKey || e.metaKey) && e.shiftKey && (key === 'i' || key === 'j' || key === 'c')) { e.preventDefault(); return; }
-    if ((e.ctrlKey || e.metaKey) && key === 'u') { e.preventDefault(); return; }
-    if ((e.ctrlKey || e.metaKey) && key === 's') { e.preventDefault(); return; }
-  });
-  document.addEventListener('selectstart', function(e){
-    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
-    e.preventDefault();
-  });
-})();
-</script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
