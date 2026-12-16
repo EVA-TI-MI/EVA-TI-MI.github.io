@@ -225,7 +225,8 @@ function canPromote(piece,fromR,toR){
 function inBoard(r,c){return r>=0&&r<9&&c>=0&&c<9;}
 function genMoves(piece,r,c){
   var res=[];
-  var m=MOVES[piece.t];
+  // 成银/成桂/成香/と金 走法与金将相同
+  var m=MOVES[piece.t]||MOVES.G;
   function slide(dx,dy){
     var rr=r+dy,cc=c+dx;
     while(inBoard(rr,cc)){
@@ -344,6 +345,7 @@ function applyMove(mv){
 function undoMove(){
   if(!moves.length)return;
   var rec=moves.pop();
+  var opp=turn==='B'?'W':'B';
   if(rec.drop){
     board[rec.to[0]][rec.to[1]]=null;
     hand[turn].push(rec.drop);
@@ -353,16 +355,17 @@ function undoMove(){
     board[rec.to[0]][rec.to[1]]=null;
     board[rec.from[0]][rec.from[1]]=pc;
     if(rec.captured){
+      // 被吃棋子放回原格，并从吃子方持驹中收回
+      board[rec.to[0]][rec.to[1]]={t:rec.captured,p:opp};
       var base=PROMOTED[rec.captured]||rec.captured;
       var idx=hand[turn].indexOf(base);if(idx>=0)hand[turn].splice(idx,1);
       captured[turn]--;
-      var opp=turn==='B'?'W':'B';
-      hand[opp].push(rec.captured);
     }
   }
   selected=null;legalMoves=[];
-  render();
+  if(!searching)render();
 }
+var searching=false; // AI 搜索期间不重绘
 function switchTurn(){turn=turn==='B'?'W':'B';}
 // ===== AI（Minimax 2 层 + 子力评估） =====
 function evaluate(){
@@ -384,7 +387,8 @@ function aiMove(){
   var movesB=genAll('W');
   if(!movesB.length){gameOver('B');return;}
   var best=null,bestScore=-1e9;
-  var MAX_DEPTH=2;
+  // 任一方持驹时打入着法会让分支数暴涨，降到 1 层，避免 AI 单步思考数秒；可用 window.SHOGI_AI_DEPTH 覆盖
+  var MAX_DEPTH=window.SHOGI_AI_DEPTH||((hand.B.length+hand.W.length)>0?1:2);
   // 为加速：若棋子数少则加深
   function search(depth,alpha,beta){
     var cur=turn;
@@ -419,9 +423,11 @@ function aiMove(){
     }
   }
   for(var i=0;i<movesB.length;i++){
+    searching=true;
     applyMove(movesB[i]);switchTurn();
     var s=search(MAX_DEPTH-1,-1e9,1e9);
     switchTurn();undoMove();
+    searching=false;
     if(s>bestScore){bestScore=s;best=movesB[i];}
   }
   if(best){
@@ -503,6 +509,7 @@ function clickSq(r,c){
   if(NET.mode==='client'){ if(turn!==seatColor(NET.me))return; }
   else if(NET.mode==='host'){ if(turn!==seatColor(0))return; }
   else if(mode==='ai'&&turn==='W')return;
+  if(pendingMove)return; // 升级选择未完成前，棋盘点击一律忽略，避免旧走法残留
   // 打子模式
   if(pendingDrop){
     if(!board[r][c]&&legalDrop(pendingDropSide,pendingDrop,r,c)){
@@ -521,31 +528,35 @@ function clickSq(r,c){
   }
   // 已选中：目标格
   if(selected){
-    var hit=false;
-    legalMoves.forEach(function(m){
-      if(m[0]===r&&m[1]===c){
-        hit=true;
-        var pc=board[selected[0]][selected[1]];
-        var needProm=m[2]&&pc&&PROMOTABLE[pc.t];
-        if(needProm){
-          pendingMove={from:selected.slice(),to:[r,c],prom:false};
-          $('prombar').classList.add('show');
-          return;
-        }
-        var mv={from:selected.slice(),to:[r,c],prom:m[2],drop:null};
-        if(NET.mode==='client'){
-          sendIntent({act:'move',from:mv.from,to:mv.to,prom:mv.prom,drop:null});
-          selected=null;legalMoves=[];render();
-          return;
-        }
-        applyMove(mv);
-        switchTurn();
-        selected=null;legalMoves=[];
-        if(gameOverCheck())return;
-        afterTurn();
+    // 同一目标格可能同时存在「升级 / 不升级」两种走法，必须先汇总再决定，
+    // 否则遍历到第二种走法时会立即落子，与升级弹条重复处理
+    var hit=false,hadProm=false,hadPlain=false;
+    for(var mi=0;mi<legalMoves.length;mi++){
+      var lm=legalMoves[mi];
+      if(lm[0]===r&&lm[1]===c){hit=true;if(lm[2])hadProm=true;else hadPlain=true;}
+    }
+    if(hit){
+      var pcSel=board[selected[0]][selected[1]];
+      var canProm=pcSel&&PROMOTABLE[pcSel.t]&&canPromote(pcSel,selected[0],r);
+      if(hadProm&&canProm){
+        pendingMove={from:selected.slice(),to:[r,c],prom:false};
+        $('prombar').classList.add('show');
+        render();
+        return;
       }
-    });
-    if(hit)return;
+      var mv={from:selected.slice(),to:[r,c],prom:false,drop:null};
+      if(NET.mode==='client'){
+        sendIntent({act:'move',from:mv.from,to:mv.to,prom:mv.prom,drop:null});
+        selected=null;legalMoves=[];render();
+        return;
+      }
+      applyMove(mv);
+      switchTurn();
+      selected=null;legalMoves=[];
+      if(gameOverCheck())return;
+      afterTurn();
+      return;
+    }
     // 点击其他己方棋子→重新选中
     var pc2=board[r][c];
     if(pc2&&pc2.p===turn){
@@ -600,6 +611,8 @@ function newGame(){
 }
 $('promYes').addEventListener('click',function(){
   if(!pendingMove)return;
+  var pcNow=board[pendingMove.from[0]][pendingMove.from[1]];
+  if(!pcNow||pcNow.p!==turn){pendingMove=null;selected=null;legalMoves=[];$('prombar').classList.remove('show');render();return;}
   if(NET.mode==='client'){
     $('prombar').classList.remove('show');
     sendIntent({act:'move',from:pendingMove.from,to:pendingMove.to,prom:true,drop:null});
@@ -616,6 +629,8 @@ $('promYes').addEventListener('click',function(){
 });
 $('promNo').addEventListener('click',function(){
   if(!pendingMove)return;
+  var pcNowN=board[pendingMove.from[0]][pendingMove.from[1]];
+  if(!pcNowN||pcNowN.p!==turn){pendingMove=null;selected=null;legalMoves=[];$('prombar').classList.remove('show');render();return;}
   if(NET.mode==='client'){
     $('prombar').classList.remove('show');
     sendIntent({act:'move',from:pendingMove.from,to:pendingMove.to,prom:false,drop:null});

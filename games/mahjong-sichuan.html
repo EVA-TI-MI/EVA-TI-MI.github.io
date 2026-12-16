@@ -157,6 +157,7 @@
 <div class="foot">妙搭小站 · 麻将王 · 四川麻将 · 血战到底</div>
 <div class="toast" id="toast"></div>
 
+<script src="rules/mahjong-core.js"></script>
 <script>
 (function(){
 "use strict";
@@ -186,54 +187,10 @@ function tileLabel(t){var s=t[0],n=t.slice(1);var name='';SUITS.forEach(function
 function riverCount(t){var c=0;S.rivers.forEach(function(r){c+=count(r,t);});return c;}
 
 // ---------- 牌型判定 ----------
-function canFormMeldsN(m,left){
-  var keys=Object.keys(m),i=0;
-  for(;i<keys.length;i++){ if(m[keys[i]]>0) break; }
-  if(i>=keys.length) return left===0;
-  if(left===0) return false;
-  var k=keys[i];
-  if(m[k]>=3){ m[k]-=3; if(canFormMeldsN(m,left-1)){m[k]+=3;return true;} m[k]+=3; }
-  var n=num(k);
-  if(n<=7){ var k1=su(k)+(n+1),k2=su(k)+(n+2);
-    if(m[k1]>0&&m[k2]>0){ m[k]--;m[k1]--;m[k2]--; if(canFormMeldsN(m,left-1)){m[k]++;m[k1]++;m[k2]++;return true;} m[k]++;m[k1]++;m[k2]++; }
-  }
-  return false;
-}
-function isSevenPairs(hand){
-  if(hand.length!==14) return false;
-  var m=cmap(hand),keys=Object.keys(m);
-  for(var i=0;i<keys.length;i++) if(m[keys[i]]!==2) return false;
-  return true;
-}
-// meldCount：已碰/杠/吃的面子组数；胡牌 = 手牌拆出(4-meldCount)面子 + 1 雀头（或纯手牌七对）
-function canWinWith(hand,meldCount){
-  var need=14-3*meldCount;
-  if(hand.length!==need) return false;
-  if(meldCount===0&&hand.length===14&&isSevenPairs(hand)) return true;
-  var m=cmap(hand),keys=Object.keys(m);
-  for(var i=0;i<keys.length;i++){
-    if(m[keys[i]]>=2){
-      m[keys[i]]-=2;
-      if(canFormMeldsN(m,4-meldCount)){ m[keys[i]]+=2; return true; }
-      m[keys[i]]+=2;
-    }
-  }
-  return false;
-}
-// 听哪些牌：打掉一张后摸 t 即胡
-function winTiles(hand,meldCount){
-  var out=[],uniq={};
-  hand.forEach(function(t){uniq[t]=1;});
-  Object.keys(uniq).forEach(function(d){
-    var idx=hand.indexOf(d);
-    var h=hand.slice(); h.splice(idx,1);
-    TILES.forEach(function(t){
-      if(count(hand,t)>=4) return;
-      if(canWinWith(h.concat([t]),meldCount)&&out.indexOf(t)<0) out.push(t);
-    });
-  });
-  return out;
-}
+// 胡牌判定核心已抽到 rules/mahjong-core.js（纯函数，可单测）；这里按本玩法参数接入，调用方式不变
+MJ.configure({ handSize: 14, sevenPairs: true, tiles: TILES });
+var canFormMeldsN = MJ.canFormMeldsN, isSevenPairs = MJ.isSevenPairs, canWinWith = MJ.canWinWith, winTiles = MJ.winTiles;
+var canWinPure = MJ.canWinPure, laiziCount = MJ.laiziCount, tryWinWithLaizi = MJ.tryWinWithLaizi, canFormMeldsWithLaizi = MJ.canFormMeldsWithLaizi;
 function meldCountOf(p){ return S.exposed[p.i].length; }
 
 // ---------- 四川麻将专属规则 ----------

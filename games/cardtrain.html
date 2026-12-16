@@ -249,7 +249,8 @@ function step(p){
   if(eaten&&eaten.length){
     setTimeout(function(){
       var pile=S[p];
-      // 吃到的牌放到自己堆底（保持顺序）
+      // 吃到的牌从火车上取下，再放到自己堆底（保持顺序）；否则火车上的牌会越吃越多
+      S.train=S.train.slice(0,S.train.length-eaten.length);
       S[p]=eaten.concat(pile);
       renderAll({eaten:eaten,msg:(p==='me'?'你吃到 ':'对方吃到 ')+eaten.length+' 张'});
       broadcastView({eaten:eaten,msg:(p==='me'?'你吃到 ':'对方吃到 ')+eaten.length+' 张'});

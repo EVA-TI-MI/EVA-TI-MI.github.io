@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="妙搭小站 · 番茄钟：经典番茄工作法：工作、短休、长休自动循环，环形进度；语音播报，每日番茄数与累计数本地保存。">
+<meta name="description" content="妙搭小站 · 番茄钟：经典番茄工作法：工作、短休、长休自动循环，环形进度；可暂停；语音播报，今日番茄数与累计数本地保存。">
 <meta name="creative-medium" content="other">
 <meta name="theme-color" content="#12141c">
 <link rel="manifest" href="manifest.json">
@@ -11,52 +11,63 @@
 <title>番茄钟 · 倒计时 — 妙搭小站</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
-  :root{ --bg:#12141c; --txt:#e9eef7; --sub:#8b97b0; --gold:#e8c77a; --c:#e8453c; }
+  :root{ --bg:#12141c; --txt:#e9eef7; --sub:#8b97b0; --gold:#e8c77a; --gold2:#d4a84b; --line:#2c3650; --panel:#161b29; }
   html,body{background:var(--bg);}
-  body{min-height:100vh;font-family:"PingFang SC","Microsoft YaHei",sans-serif;color:var(--txt);
+  body{min-height:100vh;font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC","Helvetica Neue",Arial,sans-serif;color:var(--txt);
     display:flex;flex-direction:column;align-items:center;padding:28px 14px 34px;
-    background:radial-gradient(ellipse at 12% 0%,rgba(232,69,60,.14) 0%,transparent 52%),
-      radial-gradient(ellipse at 88% 6%,rgba(232,199,122,.10) 0%,transparent 50%),var(--bg);}
+    background:radial-gradient(ellipse at 12% 0%,rgba(232,199,122,.12) 0%,transparent 52%),
+      radial-gradient(ellipse at 88% 6%,rgba(232,199,122,.08) 0%,transparent 50%),var(--bg);}
+  /* 按钮/输入框默认走系统 UI 字体，部分手机会渲染成手写体，这里强制继承正文字体 */
+  button,input,select{font-family:inherit;}
+  .num{font-family:"Helvetica Neue","Segoe UI",Roboto,Arial,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;}
   .top{width:100%;max-width:640px;display:flex;justify-content:flex-start;margin-bottom:16px;}
   .back{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:8px;text-decoration:none;
-    background:rgba(33,41,62,.85);border:1px solid #2c3650;color:var(--sub);font-size:13.5px;transition:.2s;min-height:44px;}
+    background:rgba(33,41,62,.85);border:1px solid var(--line);color:var(--sub);font-size:13.5px;transition:.2s;min-height:44px;}
   .back:hover{background:rgba(232,199,122,.12);border-color:var(--gold);color:var(--gold);}
   .head{text-align:center;margin:6px 0 4px;}
   .head h1{font-family:"STKaiti","KaiTi","楷体",serif;font-size:36px;letter-spacing:8px;margin-bottom:8px;
-    background:linear-gradient(135deg,#f0795e,#e8453c 50%,#ffb4a6);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+    background:linear-gradient(135deg,#f0dc9e 0%,#e8c77a 45%,#d4a84b 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
   .head p{color:var(--sub);font-size:13.5px;letter-spacing:1px;line-height:1.8;}
   .tabs{width:100%;max-width:640px;display:flex;gap:8px;justify-content:center;margin:16px 0 6px;}
   .tab{flex:1;max-width:200px;padding:11px 10px;border-radius:10px;font-size:14.5px;letter-spacing:1px;cursor:pointer;
-    background:rgba(33,41,62,.85);border:1px solid #2c3650;color:var(--sub);transition:.2s;text-align:center;min-height:44px;}
+    background:rgba(33,41,62,.85);border:1px solid var(--line);color:var(--sub);transition:.2s;text-align:center;min-height:44px;}
   .tab.on{color:#12141c;background:var(--gold);border-color:var(--gold);font-weight:600;}
-  .clock{position:relative;width:280px;height:280px;margin:18px auto 6px;}
-  svg{transform:rotate(-90deg);}
+
+  /* 计时环：SVG 随容器缩放，不再溢出压住下方按钮 */
+  .clock{position:relative;width:min(280px,72vw);aspect-ratio:1/1;margin:22px auto 8px;}
+  .clock svg{display:block;width:100%;height:100%;transform:rotate(-90deg);}
   .ring-bg{stroke:rgba(255,255,255,.08);}
-  .ring{stroke:#e8453c;stroke-linecap:round;transition:stroke-dashoffset .5s linear;}
-  .clock.work .ring{stroke:#e8453c;}
+  .ring{stroke:var(--gold);stroke-linecap:round;transition:stroke-dashoffset .5s linear;}
   .clock.break .ring{stroke:#4ad6c1;}
   .clock .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
-  .clock .tt{font-size:52px;font-weight:bold;letter-spacing:2px;font-variant-numeric:tabular-nums;}
-  .clock .lt{font-size:14px;color:var(--sub);margin-top:6px;letter-spacing:3px;}
-  .controls{width:100%;max-width:640px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0;}
-  .btn{padding:12px 24px;border-radius:10px;font-size:15px;letter-spacing:2px;color:var(--txt);
-    background:rgba(33,41,62,.85);border:1px solid #2c3650;cursor:pointer;transition:.2s;min-height:48px;}
-  .btn.primary{background:var(--gold);color:#12141c;border-color:var(--gold);font-weight:600;}
-  .btn:hover{transform:translateY(-2px);}
+  .clock .tt{font-size:clamp(40px,13vw,52px);font-weight:bold;letter-spacing:2px;line-height:1;}
+  .clock .lt{font-size:14px;color:var(--sub);margin-top:8px;letter-spacing:3px;}
+
+  .controls{width:100%;max-width:640px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 0;}
+  .btn{padding:12px 10px;border-radius:10px;font-size:15px;letter-spacing:2px;color:var(--txt);width:100%;
+    background:rgba(33,41,62,.85);border:1px solid var(--line);cursor:pointer;transition:.2s;min-height:48px;}
+  .btn.primary{background:linear-gradient(135deg,#e8c77a,#d4a84b);color:#12141c;border-color:var(--gold);font-weight:600;}
+  .btn:hover:not(:disabled){transform:translateY(-2px);border-color:var(--gold);}
   .btn:disabled{opacity:.4;cursor:not-allowed;transform:none;}
-  .settings{width:100%;max-width:640px;margin-top:16px;padding:18px;border-radius:14px;background:rgba(255,255,255,.03);
+
+  .stats{width:100%;max-width:640px;margin-top:16px;padding:16px 14px;border-radius:12px;background:rgba(255,255,255,.03);
+    border:1px solid rgba(232,199,122,.18);display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;color:var(--sub);font-size:13px;}
+  .stats b{display:block;font-size:26px;color:var(--gold);margin-top:2px;}
+  .settings{width:100%;max-width:640px;margin-top:14px;padding:18px;border-radius:14px;background:rgba(255,255,255,.03);
     border:1px solid rgba(232,199,122,.16);display:flex;flex-direction:column;gap:12px;}
   .set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
   .set-row label{color:var(--sub);font-size:14px;letter-spacing:1px;}
-  .set-row input{width:90px;padding:9px 10px;border-radius:8px;background:#1b1f2c;border:1px solid #2c3650;
+  .set-row input{width:90px;padding:9px 10px;border-radius:8px;background:#1b1f2c;border:1px solid var(--line);
     color:var(--txt);font-size:16px;text-align:center;outline:none;min-height:42px;}
   .set-row input:focus{border-color:var(--gold);}
-  .set-row .unit{color:var(--sub);font-size:12px;}
-  .stats{width:100%;max-width:640px;margin-top:14px;padding:16px;border-radius:12px;background:rgba(255,255,255,.03);
-    border:1px solid rgba(232,69,60,.16);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:var(--sub);font-size:13px;}
-  .stats b{color:var(--gold);}
+  .set-row .unit{color:var(--sub);font-size:12px;margin-left:4px;}
+  .set-row select{padding:9px 12px;border-radius:8px;background:#1b1f2c;border:1px solid var(--line);color:var(--txt);font-size:14px;min-height:42px;cursor:pointer;}
   .foot{margin-top:26px;color:#566079;font-size:12px;letter-spacing:2px;text-align:center;}
-  @media (max-width:520px){.head h1{font-size:29px;letter-spacing:5px;}.clock{width:230px;height:230px;}.clock .tt{font-size:44px;}}
+  @media (max-width:520px){
+    .head h1{font-size:29px;letter-spacing:5px;}
+    .controls{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .stats b{font-size:22px;}
+  }
 </style>
 </head>
 <body>
@@ -66,39 +77,42 @@
     <p>专注 25 分钟，休息 5 分钟 —— 语音播报提醒，让时间为你工作</p>
   </div>
 
-  <div class="tabs">
-    <div class="tab on" id="tabPomo">番茄钟</div>
-    <div class="tab" id="tabTimer">倒计时</div>
+  <div class="tabs" role="tablist">
+    <div class="tab on" id="tabPomo" role="tab" aria-selected="true">番茄钟</div>
+    <div class="tab" id="tabTimer" role="tab" aria-selected="false">倒计时</div>
   </div>
 
   <div class="clock" id="clock">
-    <svg width="280" height="280" viewBox="0 0 280 280">
+    <svg viewBox="0 0 280 280" aria-hidden="true">
       <circle class="ring-bg" cx="140" cy="140" r="124" fill="none" stroke-width="10"/>
-      <circle class="ring" id="ring" cx="140" cy="140" r="124" fill="none" stroke-width="10" stroke-dasharray="779" stroke-dashoffset="0"/>
+      <circle class="ring" id="ring" cx="140" cy="140" r="124" fill="none" stroke-width="10"/>
     </svg>
     <div class="center">
-      <div class="tt" id="tt">25:00</div>
+      <div class="tt num" id="tt">25:00</div>
       <div class="lt" id="lt">准备开始</div>
     </div>
   </div>
 
   <div class="controls">
-    <button class="btn primary" id="startBtn">开始</button>
-    <button class="btn" id="resetBtn">重置</button>
-    <button class="btn" id="skipBtn">跳过</button>
-  </div>
-
-  <div class="settings">
-    <div class="set-row"><label>工作时长（分钟）</label><span><input id="workLen" type="number" min="1" max="120" value="25"><span class="unit"> 分</span></span></div>
-    <div class="set-row"><label>短休息（分钟）</label><span><input id="breakLen" type="number" min="1" max="60" value="5"><span class="unit"> 分</span></span></div>
-    <div class="set-row"><label>长休息（每 4 轮后，分钟）</label><span><input id="longLen" type="number" min="1" max="60" value="15"><span class="unit"> 分</span></span></div>
-    <div class="set-row"><label>语音播报</label><span><select id="voiceSel" class="btn" style="cursor:pointer;min-height:42px;"><option value="1">开启</option><option value="0">关闭</option></select></span></div>
+    <button class="btn primary" id="startBtn" type="button">开始</button>
+    <button class="btn" id="pauseBtn" type="button" disabled>暂停</button>
+    <button class="btn" id="resetBtn" type="button" disabled>重置</button>
+    <button class="btn" id="skipBtn" type="button" disabled>跳过</button>
   </div>
 
   <div class="stats">
-    <span>今日番茄 <b id="today">0</b></span>
-    <span>本轮 <b id="cycle">0/4</b></span>
-    <span>累计番茄 <b id="total">0</b></span>
+    <div>今日番茄<b class="num" id="today">0</b></div>
+    <div>本轮进度<b class="num" id="cycle">0/4</b></div>
+    <div>累计番茄<b class="num" id="total">0</b></div>
+  </div>
+
+  <div class="settings" id="settings">
+    <div class="set-row"><label>工作时长（分钟）</label><span><input id="workLen" class="num" type="number" min="1" max="120" value="25"><span class="unit">分</span></span></div>
+    <div class="set-row"><label>短休息（分钟）</label><span><input id="breakLen" class="num" type="number" min="1" max="60" value="5"><span class="unit">分</span></span></div>
+    <div class="set-row"><label>长休息（每 4 轮后，分钟）</label><span><input id="longLen" class="num" type="number" min="1" max="60" value="15"><span class="unit">分</span></span></div>
+    <div class="set-row"><label>工作结束自动开始休息</label><select id="autoBrk"><option value="1">开启</option><option value="0">关闭</option></select></div>
+    <div class="set-row"><label>休息结束自动开始专注</label><select id="autoWork"><option value="1">开启</option><option value="0">关闭</option></select></div>
+    <div class="set-row"><label>语音播报</label><select id="voiceSel"><option value="1">开启</option><option value="0">关闭</option></select></div>
   </div>
 
   <div class="foot">妙搭小站 · 番茄钟 · 语音播报走系统 TTS，纯本地</div>
@@ -109,7 +123,9 @@
   var $=function(id){return document.getElementById(id);};
   var STAT_KEY='miaodaPomodoroStatsV46';
   var R=124,CIRC=2*Math.PI*R;
-  var cur={mode:'pomo',state:'idle',phase:'work',left:0,total:0,cycle:0,timer:null,rounds:0};
+  var LONG_EVERY=4;
+  // phase: work / brk / lng（番茄钟模式），timer（倒计时模式）
+  var cur={mode:'pomo',state:'idle',phase:'work',left:0,total:0,timer:null,rounds:0};
 
   function speak(text){
     if($('voiceSel').value!=='1')return;
@@ -125,92 +141,126 @@
     }catch(e){}
   }
 
-  function getStats(){var s={};try{s=JSON.parse(localStorage.getItem(STAT_KEY)||'{}');}catch(e){}
+  function getStats(){
+    var s={};try{s=JSON.parse(localStorage.getItem(STAT_KEY)||'{}');}catch(e){}
     if(typeof s!=='object'||!s) s={};
     var today=new Date().toISOString().slice(0,10);
-    if(!s.days||!s.days[today]){s.days=s.days||{};s.days[today]=0;}
-    s.total=s.total||0;
+    if(!s.days||typeof s.days!=='object')s.days={};
+    if(typeof s.days[today]!=='number')s.days[today]=0;
+    s.total=typeof s.total==='number'?s.total:0;
     return {days:s.days,total:s.total,todayKey:today};
   }
-
-  function loadDurations(){
-    return {
-      work:Math.max(1,parseInt($('workLen').value,10)||25)*60,
-      brk:Math.max(1,parseInt($('breakLen').value,10)||5)*60,
-      lng:Math.max(1,parseInt($('longLen').value,10)||15)*60
-    };
+  function bumpStat(){
+    var st=getStats();
+    st.days[st.todayKey]++;st.total++;
+    try{localStorage.setItem(STAT_KEY,JSON.stringify({days:st.days,total:st.total}));}catch(e){}
   }
 
+  function minutes(id,def){return Math.max(1,parseInt($(id).value,10)||def);}
+  function loadDurations(){return {work:minutes('workLen',25)*60,brk:minutes('breakLen',5)*60,lng:minutes('longLen',15)*60};}
+
+  function phaseName(p){
+    if(p==='timer')return '倒计时';
+    if(p==='brk')return '短休息';
+    if(p==='lng')return '长休息';
+    return '专注';
+  }
+  // 工作结束后的休息类型：每 LONG_EVERY 个番茄进入长休息
+  function nextBreakPhase(){return (cur.rounds>0&&cur.rounds%LONG_EVERY===0)?'lng':'brk';}
+  function phaseLength(p){
+    var d=loadDurations();
+    if(p==='work')return d.work;
+    if(p==='brk')return d.brk;
+    if(p==='lng')return d.lng;
+    return d.work; // timer 模式沿用“工作时长”输入作为倒计时长
+  }
+
+  function stopTimer(){if(cur.timer){clearInterval(cur.timer);cur.timer=null;}}
   function setPhase(phase){
     cur.phase=phase;
-    var d=loadDurations();
-    cur.total=phase==='work'?d.work:(phase==='brk'?(cur.rounds>0&&cur.rounds%4===0?d.lng:d.brk):d.brk);
+    cur.total=phaseLength(phase);
     cur.left=cur.total;
-    if(cur.rounds>0&&phase==='brk'&&cur.rounds%4===0)cur.total=d.lng,cur.left=d.lng;
-    $('clock').className='clock '+(phase==='work'?'work':'break');
     render();
   }
 
   function start(){
-    if(cur.state==='running'){pause();return;}
-    if(cur.state==='idle')setPhase('work');
+    if(cur.state==='running')return;
+    if(cur.mode==='timer'){
+      if(cur.state==='idle'){cur.phase='timer';cur.total=loadDurations().work;cur.left=cur.total;}
+    }else if(cur.state==='idle'){
+      setPhase('work');
+    }
     cur.state='running';
-    $('startBtn').textContent='暂停';
-    tick();
-    if(cur.timer)clearInterval(cur.timer);
+    stopTimer();
     cur.timer=setInterval(tick,1000);
+    render();
   }
-  function pause(){cur.state='paused';$('startBtn').textContent='继续';if(cur.timer){clearInterval(cur.timer);cur.timer=null;}}
+  function pause(){cur.state='paused';stopTimer();render();}
+  function resume(){if(cur.state!=='paused')return;cur.state='running';stopTimer();cur.timer=setInterval(tick,1000);render();}
   function tick(){
     if(cur.state!=='running')return;
     cur.left--;
+    if(cur.left<=0){finishPhase();return;}
     render();
-    if(cur.left<=0){finishPhase();}
   }
   function finishPhase(){
-    if(cur.timer){clearInterval(cur.timer);cur.timer=null;}
+    stopTimer();
     if(cur.phase==='work'){
       cur.rounds++;
-      var st=getStats();
-      st.days[st.todayKey]++;st.total++;
-      try{localStorage.setItem(STAT_KEY,JSON.stringify({days:st.days,total:st.total}));}catch(e){}
-      speak('工作结束，休息一下');
-      setPhase('brk');
-      $('lt').textContent='短休息';
-      renderStats();
-      // 自动开始休息
-      cur.state='running';$('startBtn').textContent='暂停';cur.timer=setInterval(tick,1000);
+      bumpStat();
+      speak(cur.rounds%LONG_EVERY===0?'工作结束，进入长休息':'工作结束，休息一下');
+      var nb=nextBreakPhase();
+      setPhase(nb);
+      if($('autoBrk').value==='1'){cur.state='running';cur.timer=setInterval(tick,1000);}
+      else cur.state='paused';
+    }else if(cur.phase==='timer'){
+      cur.left=0;
+      speak('倒计时结束');
+      cur.state='idle';
     }else{
       speak('休息结束，开始新的专注');
       setPhase('work');
-      $('lt').textContent='专注工作';
-      cur.state='running';$('startBtn').textContent='暂停';cur.timer=setInterval(tick,1000);
+      if($('autoWork').value==='1'){cur.state='running';cur.timer=setInterval(tick,1000);}
+      else cur.state='paused';
     }
+    renderStats();
+    render();
   }
-
   function skip(){
-    if(cur.state==='idle'){setPhase('work');}
-    else{finishPhase();}
+    // 跳过不计入番茄数（只有自然计时到 0 才算完成一个番茄）
+    if(cur.state==='idle'){setPhase(cur.mode==='timer'?'timer':'work');render();return;}
+    var wasRunning=cur.state==='running';
+    stopTimer();
+    if(cur.mode==='timer'||cur.phase==='work'){
+      setPhase(cur.mode==='timer'?'timer':nextBreakPhase());
+    }else{
+      setPhase('work');
+    }
+    cur.state=wasRunning?'running':'paused';
+    if(wasRunning)cur.timer=setInterval(tick,1000);
+    render();
   }
   function reset(){
-    if(cur.timer){clearInterval(cur.timer);cur.timer=null;}
-    cur.state='idle';cur.phase='work';cur.left=0;cur.total=0;cur.rounds=0;
-    $('startBtn').textContent='开始';
-    $('lt').textContent='准备开始';
-    setPhase('work');cur.left=cur.total;
-    render();renderStats();
-    cur.state='idle';$('startBtn').textContent='开始';
+    stopTimer();
+    cur.state='idle';cur.rounds=0;
+    setPhase(cur.mode==='timer'?'timer':'work');
+    renderStats();
   }
 
   function render(){
-    var tt=$('tt');
-    var m=Math.floor(cur.left/60),s=cur.left%60;
-    tt.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+    var m=Math.floor(Math.max(0,cur.left)/60),s=Math.max(0,cur.left)%60;
+    $('tt').textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
     var frac=cur.total>0?cur.left/cur.total:1;
     $('ring').style.strokeDashoffset=String(CIRC*(1-frac));
-    var label=cur.phase==='work'?'专注':'休息';
-    $('lt').textContent=cur.state==='running'||cur.state==='paused'?label:cur.state==='idle'?'准备开始':label;
-    $('cycle').textContent=cur.rounds+'/4';
+    var running=cur.state==='running',paused=cur.state==='paused';
+    $('lt').textContent=cur.state==='idle'?(cur.mode==='timer'?'设置时长后开始':'准备开始'):phaseName(cur.phase);
+    $('clock').className='clock '+((cur.phase==='brk'||cur.phase==='lng')?'break':'work');
+    $('startBtn').textContent=cur.state==='idle'?'开始':'继续';
+    $('startBtn').disabled=running;
+    $('pauseBtn').disabled=!running;
+    $('resetBtn').disabled=cur.state==='idle';
+    $('skipBtn').disabled=cur.state==='idle';
+    $('cycle').textContent=(cur.rounds%LONG_EVERY)+'/'+LONG_EVERY;
   }
   function renderStats(){
     var st=getStats();
@@ -218,41 +268,40 @@
     $('total').textContent=st.total;
   }
 
-  // 倒计时模式
   function switchTab(tab){
     var isPomo=tab==='pomo';
     $('tabPomo').classList.toggle('on',isPomo);
     $('tabTimer').classList.toggle('on',!isPomo);
+    $('tabPomo').setAttribute('aria-selected',isPomo?'true':'false');
+    $('tabTimer').setAttribute('aria-selected',isPomo?'false':'true');
     $('settings').style.display=isPomo?'flex':'none';
-    if(!isPomo){// 进入倒计时：用工作时长作默认
-      cur.mode='timer';
-      if(cur.state!=='running'){cur.total=Math.max(1,parseInt($('workLen').value,10)||25)*60;cur.left=cur.total;cur.phase='timer';render();$('lt').textContent='倒计时';}
-    }else{
-      cur.mode='pomo';
-      if(cur.state!=='running'){setPhase('work');}
-    }
+    if(isPomo=== (cur.mode==='pomo'))return;
+    stopTimer();
+    cur.mode=isPomo?'pomo':'timer';
+    cur.state='idle';cur.rounds=0;
+    setPhase(isPomo?'work':'timer');
+    render();
   }
+
   $('tabPomo').addEventListener('click',function(){switchTab('pomo');});
   $('tabTimer').addEventListener('click',function(){switchTab('timer');});
-
   $('startBtn').addEventListener('click',function(){
-    if(cur.mode==='timer'){
-      if(cur.state!=='running'){cur.total=Math.max(1,parseInt($('workLen').value,10)||25)*60;cur.left=cur.total;cur.phase='timer';$('lt').textContent='倒计时';render();}
-      start();
-      return;
-    }
-    start();
+    if(cur.state==='paused'){resume();return;}
+    if(cur.state==='idle')start();
   });
+  $('pauseBtn').addEventListener('click',pause);
   $('resetBtn').addEventListener('click',reset);
   $('skipBtn').addEventListener('click',skip);
   ['workLen','breakLen','longLen'].forEach(function(id){
-    $(id).addEventListener('change',function(){if(cur.state==='idle')setPhase('work');});
+    $(id).addEventListener('change',function(){
+      if(cur.state==='idle')setPhase(cur.mode==='timer'?'timer':'work');
+    });
   });
 
   // 初始化
   $('ring').style.strokeDasharray=String(CIRC);
   setPhase('work');
-  cur.state='idle';$('startBtn').textContent='开始';
+  cur.state='idle';
   renderStats();
   render();
 })();

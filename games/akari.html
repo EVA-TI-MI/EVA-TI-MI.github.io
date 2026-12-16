@@ -106,7 +106,8 @@ function newPuzzle(){
     }
     if(walls<Math.max(2,Math.floor(N*N*dens*0.3)))continue;
     // 贪心放灯（保证全照亮且不互照）
-    function beams(rr,cc){ // 该格被照否
+    function beams(rr,cc){ // 该格被照否（灯所在格自身视为被照亮）
+      if(g[rr][cc].lamp)return true;
       // 上下左右扫描到墙
       for(var d=0;d<4;d++){
         var dr=[[-1,0],[1,0],[0,-1],[0,1]][d][0],dc=[[-1,0],[1,0],[0,-1],[0,1]][d][1];
@@ -191,7 +192,7 @@ function render(){
     cell.className='cell';
     var v=cells[r][c];
     if(v.t==='w'){
-      cell.classList.add('wall'+(v.num?'':' dark'));
+      cell.classList.add('wall'); if(!v.num)cell.classList.add('dark');
       if(v.num)cell.textContent=v.num;
     }else{
       if(v.lamp){cell.classList.add('lamp');lampCount++;}
@@ -205,8 +206,11 @@ function render(){
   }
   $('status').textContent=solved?'':'用时 '+fmt(time)+' · 已放灯 '+lampCount+' · 点空白放灯/点黑格打×';
 }
+function startTimer(){stopTimer();timer=setInterval(function(){time++;render();},1000);}
+function stopTimer(){if(timer){clearInterval(timer);timer=null;}}
 function fmt(t){var m=Math.floor(t/60),s=t%60;return (m<10?'0':'')+m+':'+(s<10?'0':'')+s;}
 function beamsPlayer(rr,cc){
+  if(cells[rr][cc].lamp)return true; // 灯所在格自身视为被照亮
   for(var d=0;d<4;d++){
     var dr=[[-1,0],[1,0],[0,-1],[0,1]][d][0],dc=[[-1,0],[1,0],[0,-1],[0,1]][d][1];
     var nr=rr+dr,nc=cc+dc;

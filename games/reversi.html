@@ -313,14 +313,14 @@
     draw();setTurnUI();
   }
   function passOrNext(){
-    var opp=cur===1?2:1;
-    var mv=legalMoves(opp);
-    if(mv.length){ cur=opp; passStreak=0; }
+    // 进入时 cur = 即将行棋的一方：能下就继续；不能下则跳到对方；双方都不能下则终局
+    if(legalMoves(cur).length){ passStreak=0; }
     else{
-      if(!hasAny(cur)){ endGame(); return; }
+      var opp=cur===1?2:1;
+      if(!hasAny(opp)){ endGame(); return; }
       passStreak++;
       var el=document.getElementById('turn');
-      el.textContent=(opp===1?'黑':'白')+'方无子可下，自动跳过';
+      el.textContent=(cur===1?'黑':'白')+'方无子可下，自动跳过';
       cur=opp;
     }
     setTurnUI();

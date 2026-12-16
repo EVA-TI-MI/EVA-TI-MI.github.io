@@ -88,17 +88,27 @@ var BEST_KEY='miaodaHashiBestV47';
 function newPuzzle(){
   W=parseInt($('sizeSel').value,10);H=W;
   var dens=parseFloat($('densSel').value);
+  var tries=0;
+  do{
+  tries++;
   islands=[];bridges={};sel=null;solved=false;
-  // 生成岛屿：随机分布，间距≥1格
+  // 生成岛屿：第一座随机放，之后每座都与前面某座岛同行或同列且中间不夹岛（保证能连成一片），任意两岛间距≥2格
   var attempts=0;
   var target=Math.round(W*H*dens*0.42);
-  while(islands.length<target&&attempts<2000){
+  while(islands.length<target&&attempts<4000){
     attempts++;
-    var r=Math.floor(Math.random()*H),c=Math.floor(Math.random()*W);
-    var ok=true;
-    for(var i=0;i<islands.length;i++){
-      var a=islands[i];
-      if(Math.abs(a.r-r)+Math.abs(a.c-c)<=2){ok=false;break;}
+    if(!islands.length){
+      islands.push({r:Math.floor(Math.random()*H),c:Math.floor(Math.random()*W),id:0});
+      continue;
+    }
+    var a=islands[Math.floor(Math.random()*islands.length)];
+    var r,c;
+    if(Math.random()<0.5){ r=a.r; c=Math.floor(Math.random()*W); } else { c=a.c; r=Math.floor(Math.random()*H); }
+    var ok=Math.abs(r-a.r)+Math.abs(c-a.c)>=2;
+    for(var i=0;i<islands.length&&ok;i++){
+      var b=islands[i];
+      if(Math.abs(b.r-r)+Math.abs(b.c-c)<2)ok=false;
+      else if(b!==a&&((b.r===r&&Math.min(a.c,c)<b.c&&b.c<Math.max(a.c,c))||(b.c===c&&Math.min(a.r,r)<b.r&&b.r<Math.max(a.r,r))))ok=false;
     }
     if(ok)islands.push({r:r,c:c,id:islands.length});
   }
@@ -203,6 +213,10 @@ function newPuzzle(){
     }
   }
   islands.forEach(function(is){is.num=deg(is);});
+  // 必须全连通且没有 0 桥岛，否则本题无解，重新生成（最多 40 次）
+  }while(tries<40&&(groups.length>1||islands.some(function(x){return deg(x)===0;})));
+  // 玩家从空盘开始作答：生成阶段算出的桥网只是答案，不能直接留给玩家
+  bridges={};
   time=0;solved=false;
   stopTimer();startTimer();
   render();
@@ -254,12 +268,12 @@ function render(){
 }
 function fmt(t){var m=Math.floor(t/60),s=t%60;return (m<10?'0':'')+m+':'+(s<10?'0':'')+s;}
 // ===== 交互 =====
-function nearest(r,c){
+function nearest(px,py){ // px/py：画布像素坐标（x 横向、y 纵向）
   var best=null,bd=1e9;
   var s=cv.width,pad=s*0.08,gap=(s-pad*2)/(W-1);
   for(var i=0;i<islands.length;i++){
     var x=pad+islands[i].c*gap,y=pad+islands[i].r*gap;
-    var d=(x-c)*(x-c)+(y-r)*(y-r);
+    var d=(x-px)*(x-px)+(y-py)*(y-py);
     if(d<bd){bd=d;best=i;}
   }
   if(Math.sqrt(bd)<s*0.06)return best;

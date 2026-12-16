@@ -163,6 +163,7 @@
 <div class="foot">妙搭小站 · 麻将王 · 广西麻将 · 赖子</div>
 <div class="toast" id="toast"></div>
 
+<script src="rules/mahjong-core.js"></script>
 <script>
 (function(){
 "use strict";
@@ -202,123 +203,10 @@ function tileLabel(t){ if(isFlower(t)) return FLOWER_NAMES[t]||'花'; if(LAIZI&&
 function riverCount(t){var c=0;S.rivers.forEach(function(r){c+=count(r,t);});return c;}
 
 // ---------- 牌型判定 ----------
-function canFormMeldsN(m,left){
-  var keys=Object.keys(m),i=0;
-  for(;i<keys.length;i++){ if(m[keys[i]]>0) break; }
-  if(i>=keys.length) return left===0;
-  if(left===0) return false;
-  var k=keys[i];
-  if(m[k]>=3){ m[k]-=3; if(canFormMeldsN(m,left-1)){m[k]+=3;return true;} m[k]+=3; }
-  var n=num(k);
-  if(!isHonor(k)&&n<=7){ var k1=su(k)+(n+1),k2=su(k)+(n+2);
-    if(m[k1]>0&&m[k2]>0){ m[k]--;m[k1]--;m[k2]--; if(canFormMeldsN(m,left-1)){m[k]++;m[k1]++;m[k2]++;return true;} m[k]++;m[k1]++;m[k2]++; }
-  }
-  return false;
-}
-function isSevenPairs(hand){
-  if(hand.length!==14) return false;
-  var m=cmap(hand),keys=Object.keys(m);
-  for(var i=0;i<keys.length;i++) if(m[keys[i]]!==2) return false;
-  return true;
-}
-// 广西麻将：赖子（百搭）可当任意牌
-function laiziCount(hand){ var c=0; hand.forEach(function(t){ if(t===LAIZI) c++; }); return c; }
-// 不含赖子的纯牌能否组成 n 面子 + 1 雀头
-function canWinPure(hand, meldCount){
-  var need=14-3*meldCount;
-  if(hand.length!==need) return false;
-  if(meldCount===0&&hand.length===14&&isSevenPairs(hand)) return true;
-  var m=cmap(hand),keys=Object.keys(m);
-  for(var i=0;i<keys.length;i++){
-    if(m[keys[i]]>=2){ m[keys[i]]-=2; if(canFormMeldsN(m,4-meldCount)){ m[keys[i]]+=2; return true; } m[keys[i]]+=2; }
-  }
-  return false;
-}
-// 含赖子的胡牌判定：赖子可顶任意牌
-function canWinWith(hand, meldCount){
-  if(!LAIZI) return canWinPure(hand, meldCount);
-  var need=14-3*meldCount;
-  if(hand.length!==need) return false;
-  var lz=laiziCount(hand);
-  if(lz===0) return canWinPure(hand, meldCount);
-  // 去掉赖子，尝试用赖子补足
-  var pure=hand.filter(function(t){ return t!==LAIZI; });
-  // 赖子数量多时基本必胡（需满足剩余牌能被赖子补成面子）
-  // 简化：尝试每个候选雀头，剩余用赖子+纯牌凑面子
-  var result = tryWinWithLaizi(pure, lz, meldCount);
-  return result;
-}
-// 尝试用 lz 个赖子 + pure 牌凑成 (4-meldCount) 面子 + 1 雀头
-function tryWinWithLaizi(pure, lz, meldCount){
-  var needMeld = 4 - meldCount;
-  // 先选雀头：可以是纯牌对子，或 2 个赖子，或 1 赖子+1 纯牌
-  var m=cmap(pure), keys=Object.keys(m);
-  // 情况1：纯牌对子做雀头
-  for(var i=0;i<keys.length;i++){
-    if(m[keys[i]]>=2){
-      m[keys[i]]-=2;
-      if(canFormMeldsWithLaizi(m, needMeld, lz)){ m[keys[i]]+=2; return true; }
-      m[keys[i]]+=2;
-    }
-  }
-  // 情况2：1 赖子 + 1 纯牌做雀头
-  if(lz>=1){
-    for(var j=0;j<keys.length;j++){
-      if(m[keys[j]]>=1){
-        m[keys[j]]-=1;
-        if(canFormMeldsWithLaizi(m, needMeld, lz-1)){ m[keys[j]]+=1; return true; }
-        m[keys[j]]+=1;
-      }
-    }
-  }
-  // 情况3：2 赖子做雀头
-  if(lz>=2){
-    if(canFormMeldsWithLaizi(m, needMeld, lz-2)) return true;
-  }
-  return false;
-}
-// 用 lz 个赖子 + 纯牌 m 凑 needMeld 个面子
-function canFormMeldsWithLaizi(m, needMeld, lz){
-  // 先尽量用纯牌凑面子，赖子补缺口
-  function rec(mm, left, lai){
-    var ks=Object.keys(mm), idx=0;
-    for(;idx<ks.length;idx++){ if(mm[ks[idx]]>0) break; }
-    if(idx>=ks.length) return left===0;
-    if(left===0) return false;
-    var k=ks[idx];
-    // 刻子
-    if(mm[k]>=3){ mm[k]-=3; if(rec(mm,left-1,lai)){mm[k]+=3;return true;} mm[k]+=3; }
-    // 赖子补刻子
-    if(mm[k]>=2&&lai>=1){ mm[k]-=2; if(rec(mm,left-1,lai-1)){mm[k]+=2;return true;} mm[k]+=2; }
-    if(mm[k]>=1&&lai>=2){ mm[k]-=1; if(rec(mm,left-1,lai-2)){mm[k]+=1;return true;} mm[k]+=1; }
-    // 顺子
-    var n=num(k);
-    if(!isHonor(k)&&n<=7){ var a=su(k)+(n+1),b=su(k)+(n+2);
-      if(mm[a]>0&&mm[b]>0){ mm[k]--;mm[a]--;mm[b]--; if(rec(mm,left-1,lai)){mm[k]++;mm[a]++;mm[b]++;return true;} mm[k]++;mm[a]++;mm[b]++; }
-      // 赖子补顺子缺一
-      if(mm[a]>0&&lai>=1){ mm[k]--;mm[a]--; if(rec(mm,left-1,lai-1)){mm[k]++;mm[a]++;return true;} mm[k]++;mm[a]++; }
-      if(mm[b]>0&&lai>=1){ mm[k]--;mm[b]--; if(rec(mm,left-1,lai-1)){mm[k]++;mm[b]++;return true;} mm[k]++;mm[b]++; }
-    }
-    // 三个赖子
-    if(lai>=3){ if(rec(mm,left-1,lai-3)) return true; }
-    return false;
-  }
-  return rec(m, needMeld, lz);
-}
-// 听哪些牌：打掉一张后摸 t 即胡
-function winTiles(hand,meldCount){
-  var out=[],uniq={};
-  hand.forEach(function(t){uniq[t]=1;});
-  Object.keys(uniq).forEach(function(d){
-    var idx=hand.indexOf(d);
-    var h=hand.slice(); h.splice(idx,1);
-    ALL_TILES.forEach(function(t){
-      if(count(hand,t)>=4) return;
-      if(canWinWith(h.concat([t]),meldCount)&&out.indexOf(t)<0) out.push(t);
-    });
-  });
-  return out;
-}
+// 胡牌判定核心已抽到 rules/mahjong-core.js（纯函数，可单测）；这里按本玩法参数接入，调用方式不变
+MJ.configure({ handSize: 14, sevenPairs: true, tiles: ALL_TILES, laizi: function(){return LAIZI;} });
+var canFormMeldsN = MJ.canFormMeldsN, isSevenPairs = MJ.isSevenPairs, canWinWith = MJ.canWinWith, winTiles = MJ.winTiles;
+var canWinPure = MJ.canWinPure, laiziCount = MJ.laiziCount, tryWinWithLaizi = MJ.tryWinWithLaizi, canFormMeldsWithLaizi = MJ.canFormMeldsWithLaizi;
 function meldCountOf(p){ return S.exposed[p.i].length; }
 
 // ---------- AI ----------
@@ -859,7 +747,7 @@ document.getElementById('homeBtn').addEventListener('click',function(){
 function viewOf(me){
   var v={k:'view',me:me,wallCnt:Math.max(0,S.wall.length-S.wallIdx),turn:S.turn,phase:S.phase,
     lastDiscard:S.lastDiscard,lastBy:S.lastBy,opening:!!S.opening,
-    rivers:S.rivers,exposed:S.exposed,
+    rivers:S.rivers,exposed:S.exposed,flowers:S.flowers,
     players:S.players.map(function(p){
       var h = (p.i===me)? p.hand.slice() : (function(){ var a=[]; for(var i=0;i<p.hand.length;i++) a.push('x'); return a; })();
       return {i:p.i,hand:h,ai:p.ai};
@@ -881,7 +769,7 @@ function broadcastView(){
 }
 function applyView(v){
   NET.me=v.me;
-  S={players:[],wall:{length:v.wallCnt},wallIdx:0,rivers:v.rivers,exposed:v.exposed,
+  S={players:[],wall:{length:v.wallCnt},wallIdx:0,rivers:v.rivers,exposed:v.exposed,flowers:v.flowers||[[],[],[],[]],
      lastDiscard:v.lastDiscard,lastBy:v.lastBy,phase:v.phase,turn:v.turn,
      respondStack:null,opening:v.opening,winner:null,overMsg:null};
   v.players.forEach(function(p){ S.players.push({i:p.i,hand:p.hand.slice(),ai:false}); });

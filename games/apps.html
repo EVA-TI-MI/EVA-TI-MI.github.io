@@ -80,6 +80,7 @@
   .side-list a:hover{ background:rgba(212,168,75,.1); }
   .side-ic{ width:40px; height:40px; flex:0 0 40px; border-radius:10px; display:flex; align-items:center; justify-content:center;
     font-size:19px; color:var(--gold); background:rgba(212,168,75,.12); }
+  .side-ic img{ width:100%; height:100%; object-fit:cover; border-radius:inherit; display:block; }
   .side-name{ font-size:14px; letter-spacing:1px; }
   .side-desc{ font-size:11.5px; color:var(--sub); margin-top:3px; line-height:1.6; }
   .side-p{ font-size:12.5px; line-height:1.9; color:var(--sub); }
@@ -101,6 +102,7 @@
   .app-ic{ width:58px; height:58px; border-radius:15px; display:flex; align-items:center; justify-content:center;
     font-size:30px; font-family:"STKaiti","KaiTi","楷体",serif; color:var(--c);
     background:color-mix(in srgb,var(--c) 15%,transparent); border:2px solid color-mix(in srgb,var(--c) 45%,transparent); }
+  .app-ic img{ width:100%; height:100%; object-fit:cover; border-radius:inherit; display:block; }
   .app-title{ font-family:"STKaiti","KaiTi","楷体",serif; font-size:29px; letter-spacing:5px; color:var(--c); }
   .app-en{ font-size:11px; letter-spacing:2px; color:var(--sub); margin-top:3px; text-transform:uppercase; }
   .app-slogan{ margin-top:14px; font-size:14px; letter-spacing:1px; color:var(--txt); }
@@ -134,6 +136,8 @@
   .dl-grid{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
   .dl-card{ border-radius:16px; padding:22px 20px; border:1px solid rgba(212,168,75,.22);
     background:linear-gradient(165deg,rgba(212,168,75,.07),#14110b 75%); display:flex; flex-direction:column; gap:10px; }
+  .dl-head{ display:flex; align-items:center; gap:12px; }
+  .dl-ic{ width:46px; height:46px; flex:0 0 46px; border-radius:11px; display:block; }
   .dl-card h3{ font-family:"STKaiti","KaiTi","楷体",serif; font-size:21px; letter-spacing:3px; color:var(--gold); }
   .dl-card .kv{ font-size:12.5px; color:var(--sub); line-height:1.9; }
   .dl-card .kv b{ color:var(--txt); font-weight:500; }
@@ -253,7 +257,7 @@
       <article class="app-card" id="app-vault" style="--c:#5b9bf5">
         <div class="app-main">
           <div class="app-head">
-            <div class="app-ic">锁</div>
+            <div class="app-ic"><img src="icon_jingsuo_192.webp" alt="" width="192" height="192" loading="eager" decoding="async"></div>
             <div>
               <div class="app-title">静锁</div>
               <div class="app-en">JingSuo · Private Vault</div>
@@ -288,7 +292,7 @@
       <article class="app-card" id="app-quiz" style="--c:#46c39a">
         <div class="app-main">
           <div class="app-head">
-            <div class="app-ic">刷</div>
+            <div class="app-ic"><img src="icon_jingshua_192.webp" alt="" width="192" height="192" loading="eager" decoding="async"></div>
             <div>
               <div class="app-title">静刷</div>
               <div class="app-en">JingShua · Offline Quiz Bank</div>
@@ -323,7 +327,7 @@
       <article class="app-card" id="app-med" style="--c:#4ad6c1">
         <div class="app-main">
           <div class="app-head">
-            <div class="app-ic">药</div>
+            <div class="app-ic"><img src="icon_jingyao_192.webp" alt="" width="192" height="192" loading="eager" decoding="async"></div>
             <div>
               <div class="app-title">静药</div>
               <div class="app-en">JingYao · Medication Reminder</div>
@@ -358,17 +362,17 @@
       <p class="sec-note">安装包由 <a href="https://github.com/EVA-TI-MI/EVA-TI-MI.github.io/releases/tag/apps-v1.3.0" target="_blank" rel="noopener">GitHub Release</a> 托管，点击对应按钮即开始下载（会跳转到 github.com）。安装时系统可能提示「未知来源」，允许本次安装即可；三款应用均为开发者本地签名的 release 包，不申请联网权限做数据上传。三款一起买 48 元（单买合计 58 元），详见下方常见问题。</p>
       <div class="dl-grid">
         <div class="dl-card">
-          <h3>静锁</h3>
+          <div class="dl-head"><img class="dl-ic" src="icon_jingsuo_192.webp" alt="" width="192" height="192" loading="lazy" decoding="async"><h3>静锁</h3></div>
           <div class="kv">版本 <b>v1.3.0</b> · 大小 <b>约 5 MB</b><br>包名 <b>com.jingshua.vault</b><br>最低系统 <b>Android 7.0</b></div>
           <a class="dl-btn" href="https://github.com/EVA-TI-MI/EVA-TI-MI.github.io/releases/download/apps-v1.3.0/jingsuo-v1.3.0.apk" rel="noopener">↓ 下载 APK</a>
         </div>
         <div class="dl-card">
-          <h3>静刷</h3>
+          <div class="dl-head"><img class="dl-ic" src="icon_jingshua_192.webp" alt="" width="192" height="192" loading="lazy" decoding="async"><h3>静刷</h3></div>
           <div class="kv">版本 <b>v1.3.0</b> · 大小 <b>约 43 MB</b><br>包名 <b>com.jingshua.quiz</b><br>最低系统 <b>Android 7.0</b></div>
           <a class="dl-btn" href="https://github.com/EVA-TI-MI/EVA-TI-MI.github.io/releases/download/apps-v1.3.0/jingshua-v1.3.0.apk" rel="noopener">↓ 下载 APK</a>
         </div>
         <div class="dl-card">
-          <h3>静药</h3>
+          <div class="dl-head"><img class="dl-ic" src="icon_jingyao_192.webp" alt="" width="192" height="192" loading="lazy" decoding="async"><h3>静药</h3></div>
           <div class="kv">版本 <b>v0.2.0</b> · 大小 <b>约 5 MB</b><br>包名 <b>com.jingshua.med</b><br>最低系统 <b>Android 7.0</b></div>
           <a class="dl-btn" href="https://github.com/EVA-TI-MI/EVA-TI-MI.github.io/releases/download/apps-v1.3.0/jingyao-v0.2.0.apk" rel="noopener">↓ 下载 APK</a>
         </div>
@@ -401,9 +405,9 @@
       <div class="side-block">
         <div class="side-title">快速下载</div>
         <ul class="side-list">
-          <li><a href="#app-vault"><span class="side-ic">锁</span><span><span class="side-name">静锁</span><span class="side-desc">隐私保险箱 · 5 MB</span></span></a></li>
-          <li><a href="#app-quiz"><span class="side-ic">刷</span><span><span class="side-name">静刷</span><span class="side-desc">离线题库 · 43 MB</span></span></a></li>
-          <li><a href="#app-med"><span class="side-ic">药</span><span><span class="side-name">静药</span><span class="side-desc">吃药提醒 · 5 MB</span></span></a></li>
+          <li><a href="#app-vault"><span class="side-ic"><img src="icon_jingsuo_192.webp" alt="" width="192" height="192" loading="lazy" decoding="async"></span><span><span class="side-name">静锁</span><span class="side-desc">隐私保险箱 · 5 MB</span></span></a></li>
+          <li><a href="#app-quiz"><span class="side-ic"><img src="icon_jingshua_192.webp" alt="" width="192" height="192" loading="lazy" decoding="async"></span><span><span class="side-name">静刷</span><span class="side-desc">离线题库 · 43 MB</span></span></a></li>
+          <li><a href="#app-med"><span class="side-ic"><img src="icon_jingyao_192.webp" alt="" width="192" height="192" loading="lazy" decoding="async"></span><span><span class="side-name">静药</span><span class="side-desc">吃药提醒 · 5 MB</span></span></a></li>
         </ul>
         <a class="dl-btn ghost" style="margin-top:12px;width:100%" href="#download">查看全部安装包 ↓</a>
       </div>
