@@ -7,8 +7,13 @@
  */
 (function () {
   'use strict';
-  var PUBLIC_API = ''; // 例：'https://api.example.com'
+  var PUBLIC_API = 'https://43-167-156-115.sslip.io:8443'; // 东京轻量服务器 nginx HTTPS 反代
   var API = 'http://127.0.0.1:5000';
+  // 公网静态版且未配置任何后端地址时，直接判定为“后端未启用”：
+  // 不再向 127.0.0.1:5000 发请求（公网访客必然 ERR_CONNECTION_REFUSED），
+  // 账号/排行榜走降级提示，本地成绩不受影响。
+  var BACKEND_ENABLED = true;
+  var UNAVAILABLE_MSG = '公网静态版未启用账号后端，排行榜仅在本机/局域网部署时可用';
   try {
     var savedBase = localStorage.getItem('miaodaApiBase');
     if (savedBase) {
@@ -18,9 +23,11 @@
     } else {
       var host = location.hostname;
       // 仅当页面通过局域网 IP 打开（如手机访问本机电脑）时，自动指向同一主机的后端；
-      // 公网域名（如 GitHub Pages）不自动拼接 :5000，避免生成无效地址。
+      // 公网域名/IP 不自动拼接 :5000，避免生成无效地址。
       var isLan = /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host);
+      var isLocal = (host === '' || host === 'localhost' || host === '127.0.0.1' || host === '[::1]' || host === '::1');
       if (isLan) API = location.protocol + '//' + host + ':5000';
+      if (!isLan && !isLocal) BACKEND_ENABLED = false;
     }
   } catch (e) {}
   var TOKEN_KEY = 'miaodaToken', USER_KEY = 'miaodaUser';
@@ -46,6 +53,9 @@
   function getToken() { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } }
   function getUser() { try { return JSON.parse(localStorage.getItem(USER_KEY) || 'null'); } catch (e) { return null; } }
   function api(path, opts) {
+    if (!BACKEND_ENABLED) {
+      return Promise.resolve({ ok: false, msg: UNAVAILABLE_MSG });
+    }
     if (isSensitivePath(path) && !isSecureTransport()) {
       return Promise.resolve({ ok: false, msg: INSECURE_MSG });
     }
@@ -105,7 +115,8 @@
 
   var RANK = {
     apiBase: API,
-    isAuthed: function () { return !!getToken() && isSecureTransport(); },
+    available: BACKEND_ENABLED,
+    isAuthed: function () { return BACKEND_ENABLED && !!getToken() && isSecureTransport(); },
     getUser: getUser,
 
     register: function (username, password, nickname) {
@@ -120,7 +131,7 @@
       var t = getToken();
       localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(USER_KEY);
       // 绝不把 Bearer token 发到 HTTP 局域网地址
-      if (t && isSecureTransport()) { try { fetch(API + '/api/logout', { method: 'POST', headers: { 'Authorization': 'Bearer ' + t } }); } catch (e) {} }
+      if (t && BACKEND_ENABLED && isSecureTransport()) { try { fetch(API + '/api/logout', { method: 'POST', headers: { 'Authorization': 'Bearer ' + t } }); } catch (e) {} }
     },
     _setAuth: function (d) {
       try {
