@@ -208,7 +208,7 @@ function armTurnTimer(seat){
 }
 function viewOf(me){
   var v={k:'view',me:me,pot:S.pot,turn:S.turn,roundNo:S.roundNo,ended:S.ended,base:S.base,winner:S.winner,
-    players:S.players.map(function(p){return {i:p.i,hand:(i===me||p.seen)?p.hand.slice():null,chips:p.chips,seen:p.seen,out:p.out,lastAct:p.lastAct,ai:p.ai};})};
+    players:S.players.map(function(p){return {i:p.i,hand:(p.i===me||p.seen)?p.hand.slice():null,chips:p.chips,seen:p.seen,out:p.out,lastAct:p.lastAct,ai:p.ai};})};
   return v;
 }
 function broadcastView(){ NET.conns.forEach(function(conn){ var seat=seatOfConn(conn); if(seat!=null) sendTo(conn,viewOf(seat)); }); }
@@ -621,5 +621,6 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 (function(){document.addEventListener('contextmenu',function(e){e.preventDefault();});document.addEventListener('dragstart',function(e){e.preventDefault();});
 document.addEventListener('keydown',function(e){var k=e.key.toLowerCase();if(k==='f12'){e.preventDefault();return;}if((e.ctrlKey||e.metaKey)&&e.shiftKey&&(k==='i'||k==='j'||k==='c')){e.preventDefault();return;}if((e.ctrlKey||e.metaKey)&&k==='u'){e.preventDefault();return;}});})();
 </script>
+<script src="qipai-notice.js" defer></script>
 </body>
 </html>

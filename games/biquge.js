@@ -513,10 +513,18 @@ function clearSearch() {
 
 // ==================== Helpers ====================
 function escapeHtml(text) {
-  if (!text) return '';
-  const div = document.createElement('div');
-  div.textContent = text;
-  return div.innerHTML;
+  if (text == null) return '';
+  return String(text).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+// 本地 TXT 文件名 → 安全书名：只保留常见可见字符，去掉 HTML 元字符/控制字符/路径分隔，限制长度
+function sanitizeLocalTitle(name) {
+  let s = String(name == null ? '' : name);
+  s = s.replace(/^.*[\\/]/, '').replace(/\.txt$/i, '');
+  s = s.replace(/[\u0000-\u001f\u007f<>"'`&\\]/g, '').replace(/\s+/g, ' ').trim();
+  if (s.length > 60) s = s.slice(0, 60).trim();
+  return s || '本地书籍';
 }
 function getBookById(id) {
   return BOOKS_DATA.find(b => b.id === id || String(b.id) === String(id));
@@ -545,8 +553,8 @@ function formatNumber(n) {
 // ==================== Render: Book Cover ====================
 function renderBookCover(book, size) {
   return `<div class="${size === 'small' ? 'rank-cover' : 'book-cover'}" style="background:${gradientStyle(book.gradient)};">
-    <span>${book.title}</span>
-    <small>${book.author}</small>
+    <span>${escapeHtml(book.title)}</span>
+    <small>${escapeHtml(book.author)}</small>
   </div>`;
 }
 
@@ -555,11 +563,11 @@ function renderBookCard(book) {
   return `<div class="book-card" style="position:relative;" onclick="navigate('detail', {bookId:${JID(book.id)}})">
     ${sourceBadge}
     <div class="book-cover" style="background:${gradientStyle(book.gradient)};">
-      <span>${book.title}</span>
-      <small>${book.author}</small>
+      <span>${escapeHtml(book.title)}</span>
+      <small>${escapeHtml(book.author)}</small>
     </div>
-    <div class="book-title">${book.title}</div>
-    <div class="book-author">${book.author}</div>
+    <div class="book-title">${escapeHtml(book.title)}</div>
+    <div class="book-author">${escapeHtml(book.author)}</div>
     <div class="book-meta">
       <span>${book.status === '连载' ? '连载中' : '已完结'}</span>
       <span class="book-rating">★${book.rating}</span>
@@ -737,11 +745,11 @@ function renderBookshelf() {
           <button class="shelf-remove-btn" onclick="event.stopPropagation();removeShelfBook(${JID(b.id)})" title="移出书架">✕</button>
           <div class="book-card" onclick="navigate('detail', {bookId:${JID(b.id)}})">
             <div class="book-cover" style="background:${gradientStyle(b.gradient)};">
-              <span>${b.title}</span>
-              <small>${b.author}</small>
+              <span>${escapeHtml(b.title)}</span>
+              <small>${escapeHtml(b.author)}</small>
             </div>
-            <div class="book-title">${b.title}</div>
-            <div class="book-author">${b.author}</div>
+            <div class="book-title">${escapeHtml(b.title)}</div>
+            <div class="book-author">${escapeHtml(b.author)}</div>
             <div class="book-meta">
               <span>读到 第${b.lastChapter}章</span>
             </div>
@@ -882,12 +890,12 @@ function renderRanking() {
           <div class="ranking-item" onclick="navigate('detail', {bookId:${JID(b.id)}})">
             <div class="rank-num ${rankClass(i)}">${i + 1}</div>
             <div class="rank-cover" style="background:${gradientStyle(b.gradient)};">
-              ${b.title.length > 4 ? b.title.substring(0,4) : b.title}
+              ${escapeHtml(b.title.length > 4 ? b.title.substring(0,4) : b.title)}
             </div>
             <div class="rank-info">
-              <div class="rank-title">${b.title}</div>
+              <div class="rank-title">${escapeHtml(b.title)}</div>
               <div class="rank-meta">
-                <span>${b.author}</span>
+                <span>${escapeHtml(b.author)}</span>
                 <span>${b.status === '连载' ? '连载中' : '已完结'}</span>
                 <span>${b.words}万字</span>
               </div>
@@ -984,14 +992,14 @@ function renderDetail() {
     <div class="detail-container">
       <div class="detail-top">
         <div class="detail-cover" style="background:${gradientStyle(book.gradient)};">
-          <span>${book.title}</span>
-          <small>${book.author} 著</small>
+          <span>${escapeHtml(book.title)}</span>
+          <small>${escapeHtml(book.author)} 著</small>
         </div>
         <div class="detail-main">
-          <h1 class="detail-title">${book.title}</h1>
-          <div class="detail-author">作者：${book.author}</div>
+          <h1 class="detail-title">${escapeHtml(book.title)}</h1>
+          <div class="detail-author">作者：${escapeHtml(book.author)}</div>
           <div class="detail-tags">
-            ${book.tags.map(t => `<span class="tag tag-clickable" title="查看所有「${t}」的书" onclick="openTag('${encodeURIComponent(t)}')">${escapeHtml(t)}</span>`).join('')}
+            ${book.tags.map(t => `<span class="tag tag-clickable" title="查看所有「${escapeHtml(t)}」的书" onclick="openTag('${encodeURIComponent(t)}')">${escapeHtml(t)}</span>`).join('')}
             ${book.source === 'crawler' ? `<span class="tag tag-clickable" style="background:#4cd964;color:#fff;" title="查看所有公版全文书籍" onclick="openTag('${encodeURIComponent('公版全文')}')">公版全文</span>` : ''}
             <span class="tag tag-clickable" title="查看同状态书籍" onclick="openTag('${encodeURIComponent(book.status === '连载' ? '连载中' : '已完结')}')">${book.status === '连载' ? '连载中' : '已完结'}</span>
           </div>
@@ -1046,7 +1054,7 @@ function renderDetail() {
       <div class="latest-chapters">
         ${latestChapters.slice(0, showAllChapters ? 0 : 10).map(c => `
           <div class="chapter-item" onclick="openReader(${JID(book.id)}, ${c.num})">
-            <span>${c.title}</span>
+            <span>${escapeHtml(c.title)}</span>
           </div>
         `).join('')}
       </div>
@@ -1182,14 +1190,14 @@ function renderReader() {
     <div class="reader" style="--reader-bg:${t.bg};--reader-text:${t.text};">
       <div class="reader-header ${readerToolsVisible ? '' : 'hidden'}" id="readerHeader">
         <div class="reader-back" onclick="closeReader()">← 返回</div>
-        <div class="reader-book-title">${book.title} · ${chapterTitle}</div>
+        <div class="reader-book-title">${escapeHtml(book.title)} · ${escapeHtml(chapterTitle)}</div>
         <div class="reader-chapter-btn" onclick="toggleChapterModal()">目录</div>
       </div>
 
       <div class="reader-content" id="readerContent" style="max-width:${rpref.maxWidth}px;" onclick="toggleReaderTools()">
         <div class="tap-zone left" onclick="event.stopPropagation();prevChapter()"></div>
         <div class="tap-zone right" onclick="event.stopPropagation();nextChapter()"></div>
-        <h2 class="reader-chapter-title">${chapterTitle}</h2>
+        <h2 class="reader-chapter-title">${escapeHtml(chapterTitle)}</h2>
         <div class="reader-text" style="font-size:${readerFontSize}px;font-family:${READER_FONTS[readerFontFamily].family};line-height:${rpref.lineHeight};--para-gap:${rpref.paraGap};">
           ${readerParasHtml}
         </div>
@@ -1837,9 +1845,7 @@ function ttsChooseEngine(eng) {
   ttsPopulateVoiceSelect();
   if (eng === 'offline') {
     ttsUnlockAudio();
-    ttsOfflineEnsure(false);
-  } else if (eng === 'online') {
-    ttsOfflineEnsure(true); // 选在线也在后台静默备好离线引擎
+    ttsOfflineEnsure(false); // 用户点击选择离线引擎：前台下载并显示进度
   }
   showToast(eng === 'offline' ? '已选择离线引擎，首次加载约 45MB，请稍候…' : (eng === 'online' ? '已选择在线语音，即点即读' : '已选择系统语音'));
   const from = (typeof tts._resumeFrom === 'number') ? tts._resumeFrom : 0;
@@ -1900,15 +1906,7 @@ function ttsInit() {
     }, 500);
   }
   ttsPopulateEngineSelect();
-  // 断网保底：默认引擎不是系统语音时（含 QQ/微信等默认“在线”的受限内核），
-  // 都在后台静默把离线引擎(约45MB)提前下好缓存；当前就要用离线才显示进度，默认在线则静默偷跑、不打扰
-  setTimeout(function () {
-    const engNow = ttsPickEngine();
-    if (engNow === 'system') return; // 系统语音足够，无需离线包
-    ttsUnlockAudio();
-    if (engNow === 'offline') { off.manualOffline = true; off.fgRetries = 0; ttsOfflineEnsure(false); } // 默认离线：前台下载、可续传
-    else { off.manualOffline = false; ttsOfflineEnsure(true); } // 默认在线：离线转后台静默下载
-  }, 1200);
+  // 页面初始化不再静默下载离线语音引擎（约 45MB）：只有用户点击「开始听书 / 选择离线引擎」后才加载并显示进度
 }
 
 // ---------- 引擎选择 ----------
@@ -1947,8 +1945,8 @@ function ttsOnEngineChange(eng) {
     off.manualOffline = true; off.fgRetries = 0; off.bgRetries = 0;
     ttsUnlockAudio(); ttsOfflineEnsure(false);
   } else if (eng === 'online') {
-    // 用户手动选在线：离线模型转后台静默下载，断网时再保底
-    off.manualOffline = false; ttsOfflineEnsure(true);
+    // 用户手动选在线：不静默下载离线模型，避免消耗流量
+    off.manualOffline = false;
   } else {
     off.manualOffline = false;
   }
@@ -1967,8 +1965,9 @@ function ttsPickEngine() {
   if (pref === 'system' && !ttsHasSynth()) pref = null;
   if (pref) return pref;
   if (ttsHasSynth()) return 'system';
-  // 无系统语音时：App 内置内核默认走在线（已修复、即点即用、免下载），普通浏览器才默认离线
-  return ttsIsRestrictedWebView() ? 'online' : 'offline';
+  // 无系统语音且未主动选择过音源：App 内置内核不擅自默认在线（避免未经确认把正文发给第三方），
+  // 返回 null 由调用方弹出音源选择；普通浏览器默认离线（纯本地）
+  return ttsIsRestrictedWebView() ? null : 'offline';
 }
 // 是否将默认使用离线引擎（口径与 ttsPickEngine 一致）
 function ttsDefaultIsOffline() { return ttsPickEngine() === 'offline'; }
@@ -2084,7 +2083,11 @@ function ttsCurrentParagraphs() {
 // ---------- 会话控制 ----------
 function ttsStartChapter(fromIndex) {
   const eng = ttsPickEngine();
-  if (!eng) { tts._resumeFrom = (typeof fromIndex === 'number') ? fromIndex : 0; return; }
+  if (!eng) {
+    tts._resumeFrom = (typeof fromIndex === 'number') ? fromIndex : 0;
+    ttsShowEnginePicker(); // 无系统语音且未选过音源：必须先由用户显式选择在线或离线
+    return;
+  }
   const paras = ttsCurrentParagraphs();
   if (!paras.length) { showToast('本章暂无可朗读内容'); return; }
   tts.engine = eng;
@@ -2859,6 +2862,9 @@ function ttsHandleEngineFail(msg) {
     return;
   }
   if (tts.engine === 'offline' && !tts.fbOnline && navigator.onLine !== false) {
+    // 切到百度在线 TTS 会把朗读文本发送给第三方，必须经用户确认；取消则只提示，不自动回退
+    const okOnline = confirm('离线引擎异常。是否切换到「百度在线语音」继续朗读？\n\n注意：在线朗读会把当前章节文本发送到百度服务器；取消则保持离线、不自动联网。');
+    if (!okOnline) { ttsFail(msg || '离线引擎异常，已停止朗读（未切换在线）'); return; }
     tts.fbOnline = true;
     showToast('离线引擎异常，已切换在线语音续读');
     tts.engine = 'online'; tts.enginePref = 'online';
@@ -3138,7 +3144,7 @@ async function onLocalTxtFiles(input) {
       const text = localDecode(buf);
       const scan = txtSafetyScan(f.name, u8, text);
       if (!scan.ok) { fail.push(f.name + '：' + scan.reason); continue; }
-      const base = f.name.replace(/\.txt$/i, '').trim() || '本地书籍';
+      const base = sanitizeLocalTitle(f.name);
       const real = splitIntoChapters(text, base);
       if (!real.length) { fail.push(f.name + '：未解析出正文'); continue; }
       const words = text.replace(/\s/g, '').length;

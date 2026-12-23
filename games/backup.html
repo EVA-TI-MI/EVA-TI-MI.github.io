@@ -83,38 +83,88 @@
 
 <script>
 var $=function(id){return document.getElementById(id);};
+var SAFE_KEY_RE=/^[A-Za-z0-9_.:-]{1,100}$/;
+var SENSITIVE_KEY_RE=/(token|user|auth|pass|pwd|pin|secret|session|hash|salt|cred|account|email|phone|cookie|bearer)/i;
+var MAX_IMPORT_KEYS=500,MAX_VALUE_BYTES=1048576,MAX_TOTAL_BYTES=4*1048576;
 function fmtBytes(b){if(b<1024)return b+' B';if(b<1048576)return (b/1024).toFixed(1)+' KB';return (b/1048576).toFixed(2)+' MB';}
+function isSafeKey(k){return typeof k==='string'&&SAFE_KEY_RE.test(k);}
+function isSensitiveKey(k){return typeof k==='string'&&SENSITIVE_KEY_RE.test(k);}
+function isExportableKey(k){return isSafeKey(k)&&!isSensitiveKey(k);}
+function collectExportData(){
+  var data={},total=0;
+  var keys=[];
+  for(var i=0;i<localStorage.length;i++)keys.push(localStorage.key(i));
+  keys.sort();
+  for(var j=0;j<keys.length;j++){
+    var k=keys[j];
+    if(!isExportableKey(k))continue;
+    var v=localStorage.getItem(k);
+    if(typeof v!=='string'||v.length>MAX_VALUE_BYTES)continue;
+    total+=v.length;if(total>MAX_TOTAL_BYTES)break;
+    data[k]=v;
+  }
+  return data;
+}
+function validateImportData(obj){
+  if(!obj||typeof obj!=='object'||Array.isArray(obj))return {ok:false,reason:'文件格式不正确，无法导入'};
+  var keys=Object.keys(obj);
+  if(keys.length>MAX_IMPORT_KEYS)return {ok:false,reason:'存档条目过多（上限 '+MAX_IMPORT_KEYS+' 条），已拒绝导入'};
+  var total=0;
+  for(var i=0;i<keys.length;i++){
+    var k=keys[i],v=obj[k];
+    if(!isSafeKey(k))return {ok:false,reason:'存档包含非法键名，已拒绝导入'};
+    if(isSensitiveKey(k))return {ok:false,reason:'存档包含登录凭据/口令等敏感数据（'+k+'），已拒绝导入'};
+    if(typeof v!=='string')return {ok:false,reason:'存档值格式不正确，已拒绝导入'};
+    if(v.length>MAX_VALUE_BYTES)return {ok:false,reason:'单条存档过大，已拒绝导入'};
+    total+=v.length;if(total>MAX_TOTAL_BYTES)return {ok:false,reason:'存档总体积过大，已拒绝导入'};
+  }
+  return {ok:true};
+}
 function refreshList(){
-  var total=0,count=0;
-  var rows=[];
-  for(var i=0;i<localStorage.length;i++){
-    var k=localStorage.key(i);
+  var total=0,count=0,items=[],keys=[];
+  for(var i=0;i<localStorage.length;i++)keys.push(localStorage.key(i));
+  keys.sort();
+  for(var j=0;j<keys.length;j++){
+    var k=keys[j];
+    if(!isExportableKey(k))continue;
     var v=localStorage.getItem(k);
     if(k.startsWith('miaoda')||k.startsWith('biquge')||k.includes('_record')||k.includes('Best')||k.includes('skin')||k.includes('score')||k.includes('snake')||k.includes('tetris')){
       count++;total+=(v?v.length:0);
-      rows.push('<tr><td class="nm2">'+k+'</td><td>'+fmtBytes(v?v.length:0)+'</td></tr>');
+      items.push({k:k,size:v?v.length:0});
     }
   }
   var wrap=$('tableWrap');
-  if(!count){wrap.innerHTML='<p style="color:var(--sub);font-size:12.5px">暂无游戏存档</p>';}
-  else{
-    wrap.innerHTML='<table><tr><th>存档键</th><th>大小</th></tr>'+rows.join('')+'</table>';
+  wrap.textContent='';
+  if(!count){
+    var p=document.createElement('p');
+    p.style.color='var(--sub)';p.style.fontSize='12.5px';
+    p.textContent='暂无游戏存档';
+    wrap.appendChild(p);
+  }else{
+    var table=document.createElement('table');
+    var head=document.createElement('tr');
+    var th1=document.createElement('th');th1.textContent='存档键';
+    var th2=document.createElement('th');th2.textContent='大小';
+    head.appendChild(th1);head.appendChild(th2);table.appendChild(head);
+    items.forEach(function(it){
+      var tr=document.createElement('tr');
+      var td1=document.createElement('td');td1.className='nm2';td1.textContent=it.k;
+      var td2=document.createElement('td');td2.textContent=fmtBytes(it.size);
+      tr.appendChild(td1);tr.appendChild(td2);table.appendChild(tr);
+    });
+    wrap.appendChild(table);
   }
   $('status').textContent='共 '+count+' 条游戏存档 · 合计 '+fmtBytes(total)+' · 全部进度都在浏览器本地';
 }
 $('exportBtn').addEventListener('click',function(){
-  var data={};
-  for(var i=0;i<localStorage.length;i++){
-    var k=localStorage.key(i);
-    data[k]=localStorage.getItem(k);
-  }
+  var data=collectExportData();
   var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
   var a=document.createElement('a');
   a.download='妙搭小站存档_'+new Date().toISOString().slice(0,10)+'.json';
   a.href=URL.createObjectURL(blob);
   a.click();
   setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
-  $('status').textContent='存档已导出（'+fmtBytes(blob.size)+'）';
+  $('status').textContent='存档已导出（'+fmtBytes(blob.size)+'，已自动剔除登录/口令等敏感项）';
 });
 $('importBtn').addEventListener('click',function(){$('file').click();});
 $('file').addEventListener('change',function(){
@@ -124,11 +174,12 @@ $('file').addEventListener('change',function(){
   reader.onload=function(){
     try{
       var data=JSON.parse(reader.result);
-      var n=0;
-      Object.keys(data).forEach(function(k){
-        localStorage.setItem(k,data[k]);n++;
-      });
-      $('status').textContent='导入成功：写入 '+n+' 条存档 · 请刷新页面后生效';
+      var check=validateImportData(data);
+      if(!check.ok){$('status').textContent=check.reason;return;}
+      var keys=Object.keys(data);
+      if(!confirm('即将导入 '+keys.length+' 条存档，并覆盖本机同名进度，确定继续？')){$('status').textContent='已取消导入';return;}
+      keys.forEach(function(k){localStorage.setItem(k,data[k]);});
+      $('status').textContent='导入成功：写入 '+keys.length+' 条存档 · 请刷新页面后生效';
       refreshList();
     }catch(e){
       $('status').textContent='文件格式不正确，无法导入';

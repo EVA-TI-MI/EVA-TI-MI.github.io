@@ -136,23 +136,40 @@
       api('/api/score', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game: game, score: Math.round(score), meta: meta || '' }) });
     },
 
-    /* 扫描本地全部游戏最佳成绩补录到后端（登录后自动调用/定时） */
+    /* 扫描本地全部游戏最佳成绩补录到后端（登录后自动调用/定时）
+     * 本地去重：记录已成功上报的 (用户, 游戏) → 分数，只有新增/变化的成绩才发请求，
+     * 并附带幂等 client_id，后端 (user, game, client_id) 唯一，重复补录不会重复入库。 */
     syncLocalBest: function () {
       if (!RANK.isAuthed()) return;
       var u = getUser();
+      var uname = (u && u.username) ? u.username : '';
+      var synced = {};
+      try { synced = JSON.parse(localStorage.getItem('miaodaScoreSynced') || '{}') || {}; } catch (e) { synced = {}; }
       var payload = [];
+      function pushItem(g, v) {
+        var k = uname + ':' + g;
+        if (synced[k] !== undefined && String(synced[k]) === String(v)) return;
+        payload.push({ game: g, score: v, client_id: (g + ':' + v).slice(0, 64) });
+      }
       for (var i = 0; i < GAME_KEYS.length; i++) {
         var g = GAME_KEYS[i];
         var v = readLocal(g.key, g.parse);
-        if (v !== null && v > 0) payload.push({ game: g.game, score: v });
+        if (v !== null && v > 0) pushItem(g.game, v);
       }
       if (u && u.username) {
         var sv = readLocal(SNAKE_KEY + '_' + u.username, 'num');
         if (sv === null) sv = readLocal(SNAKE_KEY, 'num');
-        if (sv !== null && sv > 0) payload.push({ game: 'snake', score: sv });
+        if (sv !== null && sv > 0) pushItem('snake', sv);
       }
       if (!payload.length) return;
-      api('/api/scores-batch', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: payload }) });
+      api('/api/scores-batch', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: payload }) })
+        .then(function (d) {
+          if (!d || !d.ok) return;
+          var next = {};
+          try { next = JSON.parse(localStorage.getItem('miaodaScoreSynced') || '{}') || {}; } catch (e) { next = {}; }
+          for (var j = 0; j < payload.length; j++) next[uname + ':' + payload[j].game] = payload[j].score;
+          try { localStorage.setItem('miaodaScoreSynced', JSON.stringify(next)); } catch (e) {}
+        });
     }
   };
 

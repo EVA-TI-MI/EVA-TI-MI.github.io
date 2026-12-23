@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0f0d08">
-<meta name="description" content="静系列三款纯本地 Android 应用：静锁（隐私保险箱）、静刷（离线题库）、静药（吃药提醒）。无广告、不联网、不收集数据，GitHub Release 提供安装包下载。">
+<meta name="description" content="静系列三款纯本地 Android 应用：静锁（隐私保险箱）、静刷（离线题库）、静药（吃药提醒）。无广告、核心数据本地存储、不收集数据，GitHub Release 提供安装包下载并附 SHA-256 与签名指纹校验。">
 <link rel="manifest" href="manifest.json">
 <title>静系列 · 三款纯本地 Android 应用 | 妙搭小站</title>
 <style>
@@ -239,7 +239,7 @@
   <section class="hero">
     <h1>把数据留在自己的手机里</h1>
     <p class="lead">静锁、静刷、静药，是三款为「不想被广告、账号和云端打扰」的人做的 Android 应用。
-      所有数据只存在本机，不注册、不联网、不上传；基础功能永久免费，高级功能一次买断，没有订阅、没有续费、没有弹窗。</p>
+      核心数据只存在本机，不注册、无广告、无统计与追踪；静刷/静药不申请联网权限，静锁的局域网直传仅在用户主动开启时使用本地网络。基础功能永久免费，高级功能一次买断，没有订阅、没有续费、没有弹窗。</p>
     <div class="badges">
       <span class="badge">纯本地存储</span><span class="badge">无需注册登录</span>
       <span class="badge">无广告 · 无追踪</span><span class="badge">离线可用</span>
@@ -359,7 +359,7 @@
       </article>
 
       <h2 class="sec-title" id="download">下载安装包</h2>
-      <p class="sec-note">安装包由 <a href="https://github.com/EVA-TI-MI/EVA-TI-MI.github.io/releases/tag/apps-v1.3.0" target="_blank" rel="noopener">GitHub Release</a> 托管，点击对应按钮即开始下载（会跳转到 github.com）。安装时系统可能提示「未知来源」，允许本次安装即可；三款应用均为开发者本地签名的 release 包，不申请联网权限做数据上传。三款一起买 48 元（单买合计 58 元），详见下方常见问题。</p>
+      <p class="sec-note">安装包由 <a href="https://github.com/EVA-TI-MI/EVA-TI-MI.github.io/releases/tag/apps-v1.3.0" target="_blank" rel="noopener">GitHub Release</a> 托管，点击对应按钮即开始下载（会跳转到 github.com）。安装时系统可能提示「未知来源」，允许本次安装即可；三款应用均为开发者本地签名的 release 包，均不接入统计/广告 SDK、不向服务器上传数据。权限差异：静刷、静药不申请联网权限；静锁因「局域网直传」申请本地网络权限，仅用于用户主动开启的设备间点对点传输。三款一起买 48 元（单买合计 58 元），详见下方常见问题。</p>
       <div class="dl-grid">
         <div class="dl-card">
           <div class="dl-head"><img class="dl-ic" src="icon_jingsuo_192.webp" alt="" width="192" height="192" loading="lazy" decoding="async"><h3>静锁</h3></div>
@@ -378,6 +378,27 @@
         </div>
       </div>
 
+      <div class="panel" id="verify">
+        <h3>校验安装包（防篡改 / 防劫持）</h3>
+        <p>下载完成后可核对以下 SHA-256 与签名证书指纹，确认文件与开发者发布的版本一致。三款 APK 的签名证书 SHA-256 指纹固定不变，若不一致请勿安装。</p>
+        <div class="kv" style="line-height:2;word-break:break-all;">
+          静锁 v1.3.0（jingsuo-v1.3.0.apk，5,271,206 字节）<br>
+          SHA-256：<code>325302273601f2ad5c693b94f2008890e5e13831ef6b54820bc5333c00939664</code><br>
+          证书 SHA-256：<code>a1f4ac9bcab722e4a853010ac1605f0916df98c21c770c2a6e7a8be991a57bdb</code>
+        </div>
+        <div class="kv" style="line-height:2;word-break:break-all;margin-top:10px;">
+          静刷 v1.3.0（jingshua-v1.3.0.apk，44,497,546 字节）<br>
+          SHA-256：<code>5b67ae9881c64897bd00b05c234e5dbecac7bccb6264adc6c1c7e5bd083af87d</code><br>
+          证书 SHA-256：<code>1c3f7831f024d901f89025aeadc690328fc7c438d820620cc32df4a8f102385a</code>
+        </div>
+        <div class="kv" style="line-height:2;word-break:break-all;margin-top:10px;">
+          静药 v0.2.0（jingyao-v0.2.0.apk，5,039,685 字节）<br>
+          SHA-256：<code>d01415535cbbdbc990af175e32243eb7037edf6e4871ad5f129fd3aa975466b9</code><br>
+          证书 SHA-256：<code>dbaf41c082aed7e8f1525c717dfdc4eef0a088442da83127f872c7ddb81327ad</code>
+        </div>
+        <p style="margin-top:10px;">Windows 校验文件哈希：<code>certutil -hashfile jingsuo-v1.3.0.apk SHA256</code>；核对签名证书：<code>apksigner verify --print-certs jingsuo-v1.3.0.apk</code>（Android build-tools 自带）；macOS / Linux：<code>sha256sum jingsuo-v1.3.0.apk</code>。Release 说明中的哈希应与本页一致。</p>
+      </div>
+
       <h2 class="sec-title">常见问题</h2>
       <div class="panel">
         <div class="faq-q">安装时提示「未知来源 / 有风险」怎么办？</div>
@@ -390,13 +411,13 @@
         <div class="faq-a">激活码与本机标识绑定，换设备需要重新发标识，联系作者补发即可，不额外收费。卸载前建议先在应用内做本地备份 / 导出，数据只存本机。</div>
         <div class="faq-q">三款可以一起买吗？</div>
         <div class="faq-a">可以。三件打包 48 元（单买合计 58 元，省 10 元）。付款时备注「三件打包」，把三款应用会员中心里各自的本机标识一起发给作者，作者会一次性回三个激活码。激活码按设备分别生成，换设备仍可免费补发。</div>
-        <div class="faq-q">为什么坚持不联网？</div>
-        <div class="faq-a">隐私相册、个人题库、服药记录都属于最敏感的个人信息。不上云就不需要账号、不会有推送广告、也不会因为服务关停而丢数据；代价是没有云同步，我们把这个选择权明确交给你。</div>
+        <div class="faq-q">三款应用都不联网吗？</div>
+        <div class="faq-a">核心数据全部本地存储、不上传云端：静刷和静药不申请联网权限；静锁为了「局域网直传」申请了本地网络权限，只有你主动点开直传时才会在同一个 Wi-Fi 内与另一台设备点对点传输，不走公网服务器。三款均不接入统计、广告或崩溃上报 SDK，不需要账号，也就不存在云端锁定或服务关停丢数据的问题。</div>
       </div>
 
       <div class="panel">
         <h3>隐私承诺</h3>
-        <p>三款应用的数据全部保存在应用私有目录，不上传服务器、不接入统计与广告 SDK、不申请与功能无关的敏感权限。基础功能永久免费；高级功能为一次性买断，不存在自动续费、不存在按年订阅。</p>
+        <p>三款应用的数据全部保存在应用私有目录（静锁的加密分库与备份也只在本机 / 用户自选文件），不上传服务器、不接入统计与广告 SDK、不申请与功能无关的敏感权限。静锁的局域网直传属于设备间点对点传输，需用户主动开启。基础功能永久免费；高级功能为一次性买断，不存在自动续费、不存在按年订阅。</p>
       </div>
 
     </main>
@@ -439,8 +460,9 @@
   </section>
 
   <div class="footer">
-    静系列 · 纯本地 · 无广告 · 不联网
+    静系列 · 核心数据本地存储 · 无广告 · 无追踪
     <p>© 妙搭小站 · 本站提供官网直装 APK · <a href="index.html">返回首页</a></p>
+    <p><a href="terms.html" style="color:inherit">用户协议</a> · <a href="privacy.html" style="color:inherit">隐私政策</a></p>
   </div>
 
 <script>
